@@ -96,8 +96,9 @@ pnpm build
 
 - push 到 `main` 触发 `.github/workflows/deploy.yml`，构建并部署到 GitHub Pages。
 - `actions/configure-pages` 提供 `origin` / `base_path`，通过 `SITE_URL` / `BASE_PATH` 注入构建。
-- 自定义域名生效前，预览地址是 `https://luoshengming.github.io/personal-site-astro/`。
-- `public/CNAME` 只在 DNS 指向 GitHub Pages 后加入；提前加入会让预览地址重定向到尚未配置的域名。
+- 自定义域名已绑定：`https://luoshengming.cn/`，HTTPS 已强制开启。
+- `public/CNAME` 固定为 `luoshengming.cn`，不要删除；预览地址 `https://luoshengming.github.io/personal-site-astro/` 会重定向到自定义域名。
+- `www.luoshengming.cn` 需要保持 CNAME 到 `luoshengming.github.io`，由 GitHub Pages 自动 301 到 apex。
 - 不要提交密钥、`.env`、本地路径或私有项目数据。
 
 ## 与 `.com` 站点的同步

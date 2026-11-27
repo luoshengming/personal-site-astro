@@ -67,7 +67,7 @@ src/
     robots.txt.ts
   styles/global.css    # 设计 token、prose、动画
   utils/               # 内容查询、日期、阅读时长、URL
-public/                # favicon、og.png、.nojekyll（CNAME 在绑定域名后加入）
+public/                # favicon、og.png、CNAME、.nojekyll
 scripts/og.html        # 社交分享图的源文件
 ```
 
@@ -122,9 +122,14 @@ draft: false
 
 ### 自定义域名 `luoshengming.cn`
 
-**当前 DNS 状态**：`luoshengming.cn` 和 `www.luoshengming.cn` 目前都指向 `luoshengming.com`。需要改成指向 GitHub Pages，否则 `.cn` 会继续显示 `.com` 的站点。
+`luoshengming.cn` 已绑定到本仓库的 GitHub Pages，HTTPS 已强制开启，证书覆盖 `luoshengming.cn` 和 `www.luoshengming.cn`。`public/CNAME` 固定为 `luoshengming.cn`，**不要删除**。
 
-顶级域名（apex）推荐记录：
+当前 DNS 状态：
+
+- `@` 已指向 GitHub Pages，`https://luoshengming.cn/` 正常。
+- `www` 目前仍是 A 记录，访问会 404。需要在百度云解析把 `www` 改成 CNAME → `luoshengming.github.io`（不要带仓库路径）；改完后 GitHub Pages 会自动把 `www` 301 到 apex。
+
+顶级域名（apex）当前/推荐记录：
 
 | 类型  | 主机记录 | 值                       |
 | ----- | -------- | ------------------------ |
@@ -140,19 +145,7 @@ draft: false
 
 如果 DNS 服务商支持 apex CNAME / ALIAS / CNAME 展平，也可以把 `@` 设为 `luoshengming.github.io`，但仍建议 `www` 单独 CNAME 到 `luoshengming.github.io`。
 
-DNS 生效后：
-
-1. 在 `public/CNAME` 写入 `luoshengming.cn`
-2. 在 Pages 设置里把 Custom domain 设为 `luoshengming.cn`
-3. 勾选 Enforce HTTPS，等待 GitHub 签发证书
-
-在自定义域名生效前，预览地址是：
-
-```text
-https://luoshengming.github.io/personal-site-astro/
-```
-
-工作流会自动从 `configure-pages` 读取 `origin`/`base_path`，所以**切换自定义域名不需要改代码**。
+工作流会自动从 `configure-pages` 读取 `origin` / `base_path`：自定义域名生效后 `origin` 为 `https://luoshengming.cn`，`base_path` 为空，站内链接自动从 `/personal-site-astro/...` 切到根路径，不需要改代码。`https://luoshengming.github.io/personal-site-astro/` 会重定向到自定义域名。
 
 > `.cn` 域名需要在注册商完成实名认证。GitHub Pages 托管在境外，不需要 ICP 备案；但中国大陆访问 GitHub Pages 的稳定性取决于网络环境。
 
