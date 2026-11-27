@@ -1,0 +1,79 @@
+---
+import { Font } from "astro:assets";
+import SEO from "@/components/SEO.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import "@/styles/global.css";
+
+type Props = {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: "website" | "article";
+  publishedTime?: Date;
+  tags?: string[];
+  noindex?: boolean;
+};
+
+const {
+  title,
+  description,
+  image,
+  type = "website",
+  publishedTime,
+  tags,
+  noindex,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      type={type}
+      publishedTime={publishedTime}
+      tags={tags}
+      noindex={noindex}
+    />
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-newsreader" preload />
+    <Font cssVariable="--font-geist-mono" />
+    <script is:inline>
+      (() => {
+        document.documentElement.classList.add("js");
+        try {
+          const stored = localStorage.getItem("theme");
+          const dark = stored
+            ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch {
+          // Theme preference is optional; the default CSS handles the rest.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]"
+    >
+      跳到主要内容
+    </a>
+
+    <div class="site-background" aria-hidden="true"></div>
+
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

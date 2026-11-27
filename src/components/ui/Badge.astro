@@ -1,0 +1,25 @@
+---
+import { cn } from "@/lib/utils";
+
+type Props = {
+  variant?: "default" | "outline";
+  class?: string;
+};
+
+const { variant = "default", class: className } = Astro.props;
+
+const variants = {
+  default: "bg-primary/10 text-primary",
+  outline: "border border-border text-muted-foreground",
+};
+---
+
+<span
+  class={cn(
+    "inline-flex h-6 items-center gap-1.5 rounded-full px-2 font-mono text-[0.62rem] uppercase tracking-[0.14em]",
+    variants[variant],
+    className,
+  )}
+>
+  <slot />
+</span>

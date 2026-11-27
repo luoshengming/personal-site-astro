@@ -1,0 +1,107 @@
+---
+import { render } from "astro:content";
+import { ArrowLeft, ArrowUpRight, GitBranch } from "@lucide/astro";
+import Toc from "@/components/Toc.astro";
+import Badge from "@/components/ui/Badge.astro";
+import Tag from "@/components/ui/Tag.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPublishedProjects, type Project } from "@/utils/content";
+import { formatDate } from "@/utils/date";
+import { withBase } from "@/utils/url";
+
+export async function getStaticPaths() {
+  const projects = await getPublishedProjects();
+
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props as { project: Project };
+const { Content, headings } = await render(project);
+const projectUrl = project.data.href;
+const repoUrl = project.data.repo;
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.description}
+  type="article"
+  publishedTime={project.data.date}
+  tags={project.data.tags}
+>
+  <article class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+    <a
+      href={withBase("/projects/")}
+      class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      <ArrowLeft class="size-4" /> 所有项目
+    </a>
+
+    <header class="mt-8 max-w-3xl">
+      <div class="flex flex-wrap items-center gap-3">
+        <Badge variant="outline">
+          <span
+            class="size-1.5 rounded-full bg-primary"
+            aria-hidden="true"
+          ></span>
+          {project.data.status}
+        </Badge>
+        <time
+          datetime={project.data.date.toISOString()}
+          class="font-mono text-[0.68rem] text-muted-foreground"
+        >
+          {formatDate(project.data.date)}
+        </time>
+      </div>
+
+      <h1 class="mt-4 font-serif text-4xl tracking-tight sm:text-5xl">
+        {project.data.title}
+      </h1>
+      <p class="mt-5 text-pretty text-lg leading-8 text-muted-foreground">
+        {project.data.description}
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-1.5">
+        {project.data.tags.map((tag) => (
+          <Tag tag={tag} />
+        ))}
+      </div>
+
+      {(projectUrl || repoUrl) && (
+        <div class="mt-7 flex flex-wrap gap-3">
+          {projectUrl && (
+            <a
+              href={projectUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              访问项目 <ArrowUpRight class="size-4" />
+            </a>
+          )}
+          {repoUrl && (
+            <a
+              href={repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <GitBranch class="size-4" /> 源码
+            </a>
+          )}
+        </div>
+      )}
+    </header>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
+      <div class="prose prose-stone max-w-3xl dark:prose-invert">
+        <Content />
+      </div>
+      <aside class="hidden lg:block">
+        <Toc headings={headings} />
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

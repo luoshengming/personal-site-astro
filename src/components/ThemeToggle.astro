@@ -1,0 +1,62 @@
+---
+import { Moon, Sun } from "@lucide/astro";
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+  aria-label="切换主题"
+  title="切换主题"
+>
+  <Moon class="size-4 dark:hidden" />
+  <Sun class="hidden size-4 dark:block" />
+</button>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>(
+    "[data-theme-toggle]",
+  );
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function storedTheme(): string | null {
+    try {
+      return localStorage.getItem("theme");
+    } catch {
+      return null;
+    }
+  }
+
+  function applyTheme(dark: boolean, persist: boolean) {
+    root.classList.toggle("dark", dark);
+    root.style.colorScheme = dark ? "dark" : "light";
+    root.dataset.theme = dark ? "dark" : "light";
+
+    if (toggle) {
+      const label = dark ? "切换到浅色模式" : "切换到深色模式";
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("title", label);
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+      } catch {
+        // Storage can be unavailable in private modes; the session still works.
+      }
+    }
+  }
+
+  toggle?.addEventListener("click", () => {
+    applyTheme(!root.classList.contains("dark"), true);
+  });
+
+  system.addEventListener("change", (event) => {
+    if (!storedTheme()) {
+      applyTheme(event.matches, false);
+    }
+  });
+
+  applyTheme(root.classList.contains("dark"), false);
+</script>

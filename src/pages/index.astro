@@ -1,0 +1,187 @@
+---
+import { ArrowRight, Rss } from "@lucide/astro";
+import GitHubIcon from "@/components/icons/GitHubIcon.astro";
+import NoteCard from "@/components/NoteCard.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import Button from "@/components/ui/Button.astro";
+import { site } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPublishedNotes, getPublishedProjects } from "@/utils/content";
+import { withBase } from "@/utils/url";
+
+const notes = (await getPublishedNotes()).slice(0, 3);
+const projects = (await getPublishedProjects())
+  .filter((project) => project.data.featured)
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <section class="relative">
+    <div class="mx-auto grid w-full max-w-6xl gap-12 px-5 pb-16 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16 lg:pb-24">
+      <div>
+        <p class="enter inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur">
+          <span
+            class="size-1.5 rounded-full bg-primary shadow-[0_0_12px_var(--primary)]"
+            aria-hidden="true"
+          ></span>
+          {site.hero.eyebrow}
+        </p>
+
+        <h1 class="enter enter-delay-1 mt-7 font-serif text-[clamp(2.6rem,6vw,4.5rem)] leading-[1.05] tracking-[-0.03em]">
+          {site.hero.title[0]}
+          <span class="block text-primary">{site.hero.title[1]}</span>
+        </h1>
+
+        <p class="enter enter-delay-2 mt-7 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+          {site.hero.description}
+        </p>
+
+        <div class="enter enter-delay-3 mt-9 flex flex-wrap items-center gap-3">
+          <Button href={withBase(site.hero.primaryCta.href)} size="lg">
+            {site.hero.primaryCta.label}
+            <ArrowRight class="size-4" />
+          </Button>
+          <Button
+            href={site.hero.secondaryCta.href}
+            external
+            variant="outline"
+            size="lg"
+          >
+            <GitHubIcon class="size-4" />
+            {site.hero.secondaryCta.label}
+          </Button>
+        </div>
+      </div>
+
+      <aside class="enter enter-delay-2 w-full lg:max-w-sm lg:justify-self-end">
+        <div class="rounded-2xl border border-border/70 bg-card/70 p-6 shadow-xl shadow-black/5 backdrop-blur-sm dark:shadow-black/30">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-serif text-2xl tracking-tight">{site.now.title}</h2>
+            <span class="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">
+              Updated {site.now.updated}
+            </span>
+          </div>
+          <ul class="mt-5 space-y-4">
+            {site.now.items.map((item, index) => (
+              <li class="flex gap-3 text-sm leading-6 text-muted-foreground">
+                <span class="pt-0.5 font-mono text-[0.65rem] text-primary">
+                  0{index + 1}
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="mt-6 border-t border-border/70 pt-4">
+            <a
+              href={withBase("/notes/")}
+              class="link-underline inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
+            >
+              所有笔记 <ArrowRight class="size-3.5" />
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="notes" class="border-t border-border/70 py-16 sm:py-20">
+    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <SectionHeading
+          index="01"
+          eyebrow="Notes"
+          title="最近写的"
+          description="还在生长的想法，允许不完整。"
+        />
+        <a
+          href={withBase("/notes/")}
+          class="link-underline inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          全部笔记 <ArrowRight class="size-4" />
+        </a>
+      </div>
+      <div class="mt-8">
+        {notes.map((note) => (
+          <NoteCard note={note} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="border-t border-border/70 py-16 sm:py-20">
+    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <SectionHeading
+        index="02"
+        eyebrow="Projects"
+        title="正在构建的东西"
+        description="一些持续迭代的项目和实验。"
+      />
+      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="border-t border-border/70 py-16 sm:py-20">
+    <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-16">
+      <div>
+        <SectionHeading index="03" eyebrow="About" title={site.about.title} />
+        <p class="mt-8 text-balance font-serif text-2xl leading-9 tracking-tight sm:text-3xl">
+          {site.about.lead}
+        </p>
+        {site.about.paragraphs.map((paragraph) => (
+          <p class="mt-5 text-pretty leading-7 text-muted-foreground">
+            {paragraph}
+          </p>
+        ))}
+      </div>
+
+      <div class="space-y-3">
+        {site.about.principles.map((principle, index) => (
+          <div class="rounded-xl border border-border/70 bg-card/50 p-5">
+            <div class="flex items-baseline gap-4">
+              <span class="font-mono text-xs text-primary">0{index + 1}</span>
+              <div>
+                <h3 class="font-medium">{principle.title}</h3>
+                <p class="mt-1 text-sm leading-6 text-muted-foreground">
+                  {principle.description}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border/70 py-16 sm:py-20">
+    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <div class="relative overflow-hidden rounded-3xl border border-border/70 bg-card/60 px-6 py-12 sm:px-10 sm:py-14">
+        <div
+          class="absolute -right-24 -top-24 size-64 rounded-full bg-primary/10 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <p class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
+          Next
+        </p>
+        <h2 class="mt-4 max-w-xl font-serif text-3xl tracking-tight sm:text-4xl">
+          这个花园会继续长。
+        </h2>
+        <p class="mt-4 max-w-lg leading-7 text-muted-foreground">
+          订阅 RSS，或者去 GitHub 看看代码。
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href={withBase("/rss.xml")} variant="outline" size="lg">
+            <Rss class="size-4" /> RSS
+          </Button>
+          <Button href={site.author.github} external size="lg">
+            <GitHubIcon class="size-4" /> GitHub
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

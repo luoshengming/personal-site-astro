@@ -1,0 +1,36 @@
+---
+type Heading = {
+  depth: number;
+  slug: string;
+  text: string;
+};
+
+type Props = {
+  headings: Heading[];
+};
+
+const { headings } = Astro.props;
+const items = headings.filter(
+  (heading) => heading.depth >= 2 && heading.depth <= 3,
+);
+---
+
+{items.length > 1 && (
+  <nav aria-label="目录" class="sticky top-24">
+    <p class="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
+      目录
+    </p>
+    <ol class="mt-3 space-y-2 border-l border-border/70">
+      {items.map((heading) => (
+        <li class={heading.depth === 3 ? "pl-6" : "pl-4"}>
+          <a
+            href={`#${heading.slug}`}
+            class="block text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

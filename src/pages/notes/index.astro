@@ -1,0 +1,87 @@
+---
+import { Rss } from "@lucide/astro";
+import NoteCard from "@/components/NoteCard.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import Tag from "@/components/ui/Tag.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  collectTags,
+  getPublishedNotes,
+  getPublishedProjects,
+  type Note,
+} from "@/utils/content";
+import { withBase } from "@/utils/url";
+
+const notes = await getPublishedNotes();
+const projects = await getPublishedProjects();
+const tags = collectTags(notes, projects);
+
+const byYear = new Map<string, Note[]>();
+
+for (const note of notes) {
+  const year = String(note.data.date.getFullYear());
+  const group = byYear.get(year) ?? [];
+  group.push(note);
+  byYear.set(year, group);
+}
+---
+
+<BaseLayout
+  title="笔记"
+  description="luoshengming 的笔记：关于构建、阅读与长期主义的持续记录。"
+>
+  <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
+    <SectionHeading
+      as="h1"
+      index="Index"
+      eyebrow="Notes"
+      title="笔记"
+      description="还在生长的想法，允许不完整。按时间倒序排列。"
+    />
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div>
+        {[...byYear.entries()].map(([year, items]) => (
+          <section class="mb-10 last:mb-0">
+            <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
+              {year}
+            </h2>
+            <div class="mt-2">
+              {items.map((note) => (
+                <NoteCard note={note} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-2xl border border-border/70 bg-card/50 p-5">
+          <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground">
+            标签
+          </h2>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <Tag tag={tag.name} count={tag.count} />
+            ))}
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-border/70 bg-card/50 p-5">
+          <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground">
+            RSS
+          </h2>
+          <p class="mt-2 text-sm leading-6 text-muted-foreground">
+            用阅读器订阅，更新会自己出现。
+          </p>
+          <a
+            href={withBase("/rss.xml")}
+            class="link-underline mt-3 inline-flex items-center gap-1.5 text-sm text-foreground"
+          >
+            <Rss class="size-3.5" /> 订阅
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

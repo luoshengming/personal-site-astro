@@ -1,0 +1,23 @@
+---
+import { cn } from "@/lib/utils";
+import { withBase } from "@/utils/url";
+
+type Props = {
+  tag: string;
+  count?: number;
+  class?: string;
+};
+
+const { tag, count, class: className } = Astro.props;
+---
+
+<a
+  href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+  class={cn(
+    "rounded-md border border-border/70 bg-muted/40 px-1.5 py-0.5 font-mono text-[0.65rem] text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground",
+    className,
+  )}
+>
+  #{tag}
+  {count !== undefined && <span class="ml-1 opacity-60">{count}</span>}
+</a>

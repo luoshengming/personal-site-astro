@@ -1,0 +1,28 @@
+---
+type Props = {
+  index: string;
+  eyebrow: string;
+  title: string;
+  description?: string;
+  as?: "h1" | "h2";
+};
+
+const { index, eyebrow, title, description, as = "h2" } = Astro.props;
+const Heading = as;
+---
+
+<div class="max-w-2xl">
+  <p class="flex items-center gap-3 font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
+    <span class="text-primary">{index}</span>
+    <span class="h-px w-8 bg-border" aria-hidden="true"></span>
+    <span>{eyebrow}</span>
+  </p>
+  <Heading class="mt-4 font-serif text-3xl tracking-tight sm:text-4xl">
+    {title}
+  </Heading>
+  {description && (
+    <p class="mt-4 text-pretty leading-7 text-muted-foreground">
+      {description}
+    </p>
+  )}
+</div>

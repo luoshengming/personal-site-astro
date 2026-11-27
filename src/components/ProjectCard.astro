@@ -1,0 +1,52 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import Badge from "@/components/ui/Badge.astro";
+import type { Project } from "@/utils/content";
+import { withBase } from "@/utils/url";
+
+type Props = {
+  project: Project;
+};
+
+const { project } = Astro.props;
+const rawHref = project.data.href ?? project.data.repo;
+const isExternal = rawHref?.startsWith("http") ?? false;
+const href = rawHref ? (isExternal ? rawHref : withBase(rawHref)) : undefined;
+---
+
+<div class="group relative flex h-full flex-col rounded-2xl border border-border/70 bg-card/70 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/30">
+  <div class="flex items-start justify-between gap-4">
+    <Badge variant="outline">
+      <span class="size-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+      {project.data.status}
+    </Badge>
+    {href && (
+      <ArrowUpRight class="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    )}
+  </div>
+
+  <h3 class="mt-5 font-serif text-2xl tracking-tight">{project.data.title}</h3>
+  <p class="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
+    {project.data.description}
+  </p>
+
+  <div class="mt-6 flex flex-wrap gap-1.5">
+    {project.data.tags.map((tag) => (
+      <span class="rounded-md border border-border/70 bg-muted/40 px-1.5 py-0.5 font-mono text-[0.65rem] text-muted-foreground">
+        #{tag}
+      </span>
+    ))}
+  </div>
+
+  {href && (
+    <a
+      href={href}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noreferrer" : undefined}
+      aria-label={`打开 ${project.data.title}`}
+      class="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+    >
+      <span class="sr-only">打开 {project.data.title}</span>
+    </a>
+  )}
+</div>

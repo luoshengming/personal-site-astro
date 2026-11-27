@@ -1,0 +1,5 @@
+ignoredBuiltDependencies:
+  - sharp
+  - esbuild
+
+minimumReleaseAge: 0

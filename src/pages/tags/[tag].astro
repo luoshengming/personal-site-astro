@@ -1,0 +1,86 @@
+---
+import NoteCard from "@/components/NoteCard.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import Tag from "@/components/ui/Tag.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  collectTags,
+  getPublishedNotes,
+  getPublishedProjects,
+} from "@/utils/content";
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes();
+  const projects = await getPublishedProjects();
+  const tags = collectTags(notes, projects);
+
+  return tags.map((tag) => ({
+    params: { tag: tag.name },
+    props: { tag: tag.name },
+  }));
+}
+
+const { tag } = Astro.props as { tag: string };
+const notes = (await getPublishedNotes()).filter((note) =>
+  note.data.tags.includes(tag),
+);
+const projects = (await getPublishedProjects()).filter((project) =>
+  project.data.tags.includes(tag),
+);
+---
+
+<BaseLayout title={`标签：${tag}`} description={`与 ${tag} 相关的笔记和项目。`}>
+  <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
+    <a
+      href="/tags/"
+      class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      所有标签
+    </a>
+
+    <div class="mt-6">
+      <SectionHeading
+        as="h1"
+        index="Tag"
+        eyebrow="Topic"
+        title={`#${tag}`}
+        description={`${notes.length} 篇笔记${projects.length ? ` · ${projects.length} 个项目` : ""}`}
+      />
+    </div>
+
+    {notes.length > 0 && (
+      <div class="mt-10">
+        <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
+          Notes
+        </h2>
+        <div class="mt-2">
+          {notes.map((note) => (
+            <NoteCard note={note} />
+          ))}
+        </div>
+      </div>
+    )}
+
+    {projects.length > 0 && (
+      <div class="mt-10">
+        <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
+          Projects
+        </h2>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          {projects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      </div>
+    )}
+
+    {notes.length === 0 && projects.length === 0 && (
+      <p class="mt-10 text-muted-foreground">这个标签下还没有内容。</p>
+    )}
+
+    <div class="mt-12 border-t border-border/70 pt-6">
+      <Tag tag={tag} />
+    </div>
+  </section>
+</BaseLayout>
