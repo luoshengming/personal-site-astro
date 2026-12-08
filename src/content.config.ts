@@ -24,7 +24,7 @@ const projects = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
-    status: z.string().default("持续迭代"),
+    status: z.enum(["持续迭代", "维护中", "构建中"]).default("持续迭代"),
     href: z.url().optional(),
     repo: z.url().optional(),
     featured: z.boolean().default(false),

@@ -31,7 +31,10 @@ const repoUrl = project.data.repo;
   publishedTime={project.data.date}
   tags={project.data.tags}
 >
-  <article class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+  <article
+    class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20"
+    data-pagefind-body
+  >
     <a
       href={withBase("/projects/")}
       class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"

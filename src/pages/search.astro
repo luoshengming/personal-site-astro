@@ -1,0 +1,56 @@
+---
+import PagefindConfig from "astro-pagefind/components/PagefindConfig.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { withBase } from "@/utils/url";
+---
+
+<BaseLayout
+  title="搜索"
+  description="搜索笔记、项目与标签。"
+  noindex
+  pagefindIgnore
+>
+  <section
+    class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20"
+    data-pagefind-ignore
+  >
+    <p class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground">
+      Search
+    </p>
+    <h1 class="mt-4 font-serif text-4xl tracking-tight sm:text-5xl">搜索</h1>
+    <p class="mt-4 max-w-2xl leading-7 text-muted-foreground">
+      按标题、正文和标签搜索笔记与项目。
+    </p>
+
+    <div class="mt-8 max-w-3xl">
+      <PagefindConfig />
+      <pagefind-input></pagefind-input>
+      <div class="mt-6">
+        <pagefind-summary></pagefind-summary>
+      </div>
+      <div class="mt-4">
+        <pagefind-results></pagefind-results>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="mt-6 text-sm leading-6 text-muted-foreground">
+        搜索需要 JavaScript。你也可以直接浏览
+        <a
+          class="text-primary underline underline-offset-4"
+          href={withBase("/notes/")}
+        >
+          全部笔记
+        </a>
+        或
+        <a
+          class="text-primary underline underline-offset-4"
+          href={withBase("/projects/")}
+        >
+          全部项目
+        </a>
+        。
+      </p>
+    </noscript>
+  </section>
+</BaseLayout>

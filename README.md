@@ -1,26 +1,31 @@
 # luoshengming.cn
 
+> 本仓库是私有工作区的发布快照；改动在上游完成，随发布提交带出。
+
 `luoshengming.cn` 上的数字花园。纯静态 Astro 站点，目标是**内容优先、默认零 JS、长期可维护**，与 `luoshengming.com` 上的 Next.js 站点并行维护。
 
 ## 技术栈
 
-| 层     | 选型                                          | 版本           |
-| ------ | --------------------------------------------- | -------------- |
-| 框架   | Astro（静态输出、Content Collections、MDX）   | 7.4.13         |
-| 样式   | Tailwind CSS 4 + `@tailwindcss/typography`    | 4.3.5          |
-| 语言   | TypeScript（严格模式）                        | 6.0.3          |
-| 内容   | Markdown / MDX + `astro:content`              | -              |
-| 图标   | `@lucide/astro`                               | 1.81.0         |
-| 字体   | Geist / Geist Mono / Newsreader（本地自托管） | 5.3.0          |
-| 格式化 | Biome（JS/TS/CSS/JSON）+ Prettier（`.astro`） | 2.6.9 / 3.10.1 |
-| 包管理 | pnpm                                          | 12.23.0        |
-| 部署   | GitHub Pages（GitHub Actions）                | -              |
+| 层     | 选型                                          | 版本            |
+| ------ | --------------------------------------------- | --------------- |
+| 框架   | Astro（静态输出、Content Collections、MDX）   | 7.4.14          |
+| 样式   | Tailwind CSS 4 + `@tailwindcss/typography`    | 4.3.5           |
+| 语言   | TypeScript（严格模式）                        | 6.0.3           |
+| 内容   | Markdown / MDX + `astro:content`              | -               |
+| 搜索   | Pagefind                                      | 1.6.0           |
+| 代码块 | `astro-expressive-code`                       | 0.44.4          |
+| PWA    | `@vite-pwa/astro`                             | 2.0.5           |
+| 图标   | `@lucide/astro`                               | 1.88.0          |
+| 字体   | Geist / Geist Mono / Newsreader（本地自托管） | -               |
+| 格式化 | Biome（JS/TS/CSS/JSON）+ Prettier（`.astro`） | 2.6.10 / 3.10.2 |
+| 包管理 | pnpm                                          | 12.26.0         |
+| 部署   | GitHub Pages（GitHub Actions）                | -               |
 
 > TypeScript 使用 6.0.3 而不是 7：`@astrojs/check` 当前 peer 范围是 `^5 || ^6`。等它支持 7 后再升级，不要为了“版本最新”让 `astro check` 失效。
 
 ## 本地开发
 
-要求 Node.js >= 22.23.4（开发机为 Node 26）。
+要求 Node.js >= 26.14.0（开发机为 Node 26）。
 
 ```bash
 pnpm install
@@ -35,14 +40,14 @@ pnpm format     # biome check --write + prettier --write "**/*.astro"
 如果本机没有可用的 pnpm（Node 25 起不再随附 Corepack，`corepack pnpm` 会失败），可以：
 
 ```bash
-npx --yes pnpm@12.23.0 install
-npx --yes pnpm@12.23.0 dev
+npx --yes pnpm@12.26.0 install
+npx --yes pnpm@12.26.0 dev
 ```
 
 或者安装全局 pnpm：
 
 ```bash
-npm install -g pnpm@12.23.0
+npm install -g pnpm@12.26.0
 ```
 
 ## 目录结构

@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import { pwaInfo } from "virtual:pwa-info";
 import SEO from "@/components/SEO.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
@@ -13,6 +14,7 @@ type Props = {
   publishedTime?: Date;
   tags?: string[];
   noindex?: boolean;
+  pagefindIgnore?: boolean;
 };
 
 const {
@@ -23,7 +25,10 @@ const {
   publishedTime,
   tags,
   noindex,
+  pagefindIgnore = false,
 } = Astro.props;
+const manifest = pwaInfo?.webManifest;
+const registerSW = pwaInfo?.registerSW;
 ---
 
 <!doctype html>
@@ -43,6 +48,7 @@ const {
     <Font cssVariable="--font-geist" preload />
     <Font cssVariable="--font-newsreader" preload />
     <Font cssVariable="--font-geist-mono" />
+    {manifest ? <Fragment set:html={manifest.linkTag} /> : null}
     <script is:inline>
       (() => {
         document.documentElement.classList.add("js");
@@ -54,6 +60,7 @@ const {
           document.documentElement.classList.toggle("dark", dark);
           document.documentElement.style.colorScheme = dark ? "dark" : "light";
           document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.dataset.pfTheme = dark ? "dark" : "light";
         } catch {
           // Theme preference is optional; the default CSS handles the rest.
         }
@@ -71,9 +78,16 @@ const {
     <div class="site-background" aria-hidden="true"></div>
 
     <SiteHeader />
-    <main id="main" tabindex="-1">
+    <main
+      id="main"
+      tabindex="-1"
+      data-pagefind-ignore={pagefindIgnore ? "" : undefined}
+    >
       <slot />
     </main>
     <SiteFooter />
+    {registerSW?.scriptTag ? (
+      <Fragment set:html={registerSW.scriptTag} />
+    ) : null}
   </body>
 </html>

@@ -32,6 +32,7 @@ import { Moon, Sun } from "@lucide/astro";
     root.classList.toggle("dark", dark);
     root.style.colorScheme = dark ? "dark" : "light";
     root.dataset.theme = dark ? "dark" : "light";
+    root.dataset.pfTheme = dark ? "dark" : "light";
 
     if (toggle) {
       const label = dark ? "切换到浅色模式" : "切换到深色模式";

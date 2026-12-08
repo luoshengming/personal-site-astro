@@ -13,7 +13,11 @@ const projects = await getPublishedProjects();
 const tags = collectTags(notes, projects);
 ---
 
-<BaseLayout title="标签" description="按标签浏览 luoshengming 的笔记和项目。">
+<BaseLayout
+  title="标签"
+  description="按标签浏览 luoshengming 的笔记和项目。"
+  pagefindIgnore
+>
   <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
     <SectionHeading
       as="h1"

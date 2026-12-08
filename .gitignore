@@ -20,3 +20,10 @@ pnpm-debug.log*
 .idea/
 .vscode/
 *.tsbuildinfo
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

@@ -8,6 +8,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "knip": "knip",
     "check": "astro check",
     "typecheck": "astro check",
     "lint": "biome check && prettier --check \"**/*.astro\"",
@@ -15,27 +19,34 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
-    "@lucide/astro": "^1.81.0",
-    "astro": "^7.4.13"
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@lucide/astro": "^1.88.0",
+    "astro": "^7.4.14",
+    "astro-expressive-code": "^0.44.4",
+    "astro-pagefind": "^2.0.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "^2.6.9",
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
-    "@fontsource-variable/newsreader": "^5.3.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
     "@types/node": "^26.6.11",
-    "prettier": "^3.10.1",
+    "@vite-pwa/astro": "^2.0.5",
+    "jsdom": "^31.0.1",
+    "knip": "^6.53.0",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=26.14.0"
   }
 }

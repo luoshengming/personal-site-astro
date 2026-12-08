@@ -1,3 +1,4 @@
+@import "./tokens.generated.css";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
@@ -38,47 +39,19 @@
   --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-:root {
-  color-scheme: light;
-  --background: oklch(0.972 0.008 85);
-  --foreground: oklch(0.235 0.018 135);
-  --card: oklch(0.992 0.004 85);
-  --card-foreground: oklch(0.235 0.018 135);
-  --muted: oklch(0.94 0.012 85);
-  --muted-foreground: oklch(0.5 0.018 120);
-  --border: oklch(0.875 0.016 85);
-  --primary: oklch(0.43 0.095 152);
-  --primary-foreground: oklch(0.985 0.008 85);
-  --accent: oklch(0.72 0.1 78);
-  --accent-foreground: oklch(0.24 0.03 78);
-  --ring: oklch(0.56 0.09 152);
-  --brand: oklch(0.43 0.095 152);
-  --brand-foreground: oklch(0.985 0.008 85);
-  --radius: 0.75rem;
-  --grid-color: oklch(0.25 0.02 120 / 7%);
-  --hero-glow: oklch(0.8 0.09 150 / 22%);
-  --hero-glow-2: oklch(0.85 0.08 80 / 16%);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.155 0.012 140);
-  --foreground: oklch(0.93 0.008 85);
-  --card: oklch(0.19 0.014 140);
-  --card-foreground: oklch(0.93 0.008 85);
-  --muted: oklch(0.235 0.015 140);
-  --muted-foreground: oklch(0.72 0.014 85);
-  --border: oklch(1 0 0 / 12%);
-  --primary: oklch(0.82 0.13 150);
-  --primary-foreground: oklch(0.16 0.02 150);
-  --accent: oklch(0.8 0.11 78);
-  --accent-foreground: oklch(0.2 0.03 78);
-  --ring: oklch(0.82 0.13 150);
-  --brand: oklch(0.82 0.13 150);
-  --brand-foreground: oklch(0.16 0.02 150);
-  --grid-color: oklch(1 0 0 / 5%);
-  --hero-glow: oklch(0.5 0.12 150 / 18%);
-  --hero-glow-2: oklch(0.55 0.1 80 / 12%);
+html[data-pf-theme="light"],
+html[data-pf-theme="dark"] {
+  --pf-text: var(--foreground);
+  --pf-text-secondary: var(--muted-foreground);
+  --pf-text-muted: var(--muted-foreground);
+  --pf-background: var(--card);
+  --pf-border: var(--border);
+  --pf-border-focus: var(--ring);
+  --pf-hover: var(--muted);
+  --pf-mark: var(--primary);
+  --pf-outline-focus: var(--ring);
+  --pf-font: var(--font-geist);
+  --pf-border-radius: var(--radius);
 }
 
 @layer base {
@@ -194,15 +167,6 @@ pre.astro-code {
   padding: 1rem 1.25rem;
   font-size: 0.84rem;
   line-height: 1.75;
-}
-
-.dark pre.astro-code,
-.dark pre.astro-code span {
-  color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
-  font-style: var(--shiki-dark-font-style) !important;
-  font-weight: var(--shiki-dark-font-weight) !important;
-  text-decoration: var(--shiki-dark-text-decoration) !important;
 }
 
 .link-underline {

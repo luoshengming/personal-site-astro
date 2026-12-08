@@ -83,6 +83,11 @@ const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 {!noindex && <link rel="canonical" href={canonical} />}
 <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
 <link
+  rel="apple-touch-icon"
+  sizes="180x180"
+  href={withBase("/apple-touch-icon.png")}
+/>
+<link
   rel="alternate"
   type="application/rss+xml"
   title={`${site.name} · RSS`}
