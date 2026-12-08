@@ -15,7 +15,7 @@
 | 搜索   | Pagefind                                      | 1.6.0           |
 | 代码块 | `astro-expressive-code`                       | 0.44.4          |
 | PWA    | `@vite-pwa/astro`                             | 2.0.5           |
-| 图标   | `@lucide/astro`                               | 1.88.0          |
+| 图标   | `@lucide/astro`                               | 1.89.0          |
 | 字体   | Geist / Geist Mono / Newsreader（本地自托管） | -               |
 | 格式化 | Biome（JS/TS/CSS/JSON）+ Prettier（`.astro`） | 2.6.10 / 3.10.2 |
 | 包管理 | pnpm                                          | 12.26.0         |
@@ -32,9 +32,10 @@ pnpm install
 pnpm dev        # http://localhost:4321
 pnpm build      # 静态输出到 dist/
 pnpm preview    # 预览 dist/
+pnpm test:e2e   # 构建后用独立预览端口运行 Playwright，包括封面与离线回访
 pnpm check      # astro check，检查 .astro 和 TS
-pnpm lint       # biome check + prettier --check "**/*.astro"
-pnpm format     # biome check --write + prettier --write "**/*.astro"
+pnpm lint       # Biome 检查，Prettier 校验 Astro 模板与 Markdown 笔记
+pnpm format     # 按同一组规则格式化
 ```
 
 如果本机没有可用的 pnpm（Node 25 起不再随附 Corepack，`corepack pnpm` 会失败），可以：
@@ -55,10 +56,12 @@ npm install -g pnpm@12.26.0
 ```text
 src/
   assets/fonts/        # 自托管字体与 OFL 许可证
+  assets/covers/       # 笔记封面原图
   components/          # Header / Footer / SEO / 卡片 / TOC / ui
   content/
     notes/             # 笔记（.md / .mdx）
     projects/          # 项目（.md / .mdx）
+    series/            # 专栏名称、简介（.json）
   content.config.ts    # Content Collections 的 schema
   data/site.ts         # 站点文案、导航、作者信息
   layouts/BaseLayout.astro
@@ -66,7 +69,7 @@ src/
     index.astro
     notes/             # 列表 + [...slug] 详情
     projects/          # 列表 + [...slug] 详情
-    tags/              # 标签索引 + [tag] 详情
+    tags/              # [tag] 主题合集；原总目录转到 /search/#topics
     404.astro
     rss.xml.ts
     robots.txt.ts
@@ -88,6 +91,12 @@ title: "标题"
 description: "一句话摘要"
 date: 2026-11-27
 tags: ["Astro", "工程化"]
+series: building-the-garden # 可选，引用 src/content/series/ 下的文件名（不含扩展名）
+project: astro-garden # 可选，文章实际讨论的项目 ID
+updated: 2026-12-02 # 可选，实质修订的日期
+cover:
+  src: "../../assets/covers/mountain-valley.webp"
+  alt: "松林间的溪流通往远处的群峰"
 draft: false
 featured: false
 ---
@@ -111,8 +120,19 @@ draft: false
 ```
 
 - `draft: true` 在开发环境可见，生产构建会被过滤。
-- 标签页、RSS、sitemap、上一页/下一页都会自动更新。
-- 文章标题会自动生成锚点，`render()` 返回的 headings 会用于右侧目录。
+- 每篇新笔记都配一幅与文章内容对应的木刻封面。`cover.src` 相对于笔记文件，`cover.alt` 描述实际画面。首页、列表、正文和分享卡会从这幅图生成各自的尺寸。旧笔记缺少 `cover` 时仍显示山谷图。
+- 笔记和项目归档从各条内容的第一个标签提取常用入口。「搜索 → 浏览主题」汇集全部公开标签；每个 `/tags/<tag>/` 合集自动收录同主题的笔记和项目。原 `/tags/` 书签可直接打开完整主题目录。
+- 主题合集、RSS、sitemap、上一页/下一页都会自动更新。
+- `/subscribe/` 汇集全站和各专栏的正式订阅地址，便于复制到阅读器。原始 XML 和页面的 RSS 自动发现链接使用相同的订阅源。
+- 专栏按发表时间从早到晚顺读。新建专栏时，在 `src/content/series/` 添加含 `title` 和 `description` 的 JSON，然后在成员笔记里填写 `series`。第一篇的木刻图也是专栏封面。有公开文章后，笔记档案会展示专栏入口，同时生成目录、篇间导航和独立 RSS。
+- 作者取自 `src/data/site.ts`。保留原始 `date`；正文实质修订时填写 `updated`，构建会检查时间顺序。读者看到的修订日期和分享元数据使用同一个字段。
+- 文章章节标题会自动生成锚点，桌面和手机目录随阅读位置标记当前章节。笔记若直接讨论某个项目，填写 `project` 后文末会链接到对应项目页。
+
+## 搜索
+
+搜索页使用 Pagefind 的分片全文索引，输入关键词时才加载引擎。输入中文或英文可查标题、正文与标签，按笔记、项目、专栏筛选，也可从结果直接跳到命中章节。全站支持 `⌘K` / `Ctrl+K` 打开搜索。搜索 URL 保留关键词和范围，可收藏或分享。
+
+按回车确认的词和打开过结果的词会出现在当前标签页的「最近搜索」中，最多五个，可清除。安装好离线缓存后也能查此前没有搜过的关键词。禁用脚本时仍可从笔记、项目和主题入口阅读。开发模式使用最近一次 `pnpm build` 生成的索引。
 
 ## 部署
 
@@ -156,10 +176,11 @@ draft: false
 
 ## 设计约定
 
-- 浅色优先的“纸页”风格，深色模式完整可用；颜色 token 在 `src/styles/global.css`。
-- 标题使用 Newsreader（中文回退宋体），正文 Geist + 系统中文字体，标签/元信息使用 Geist Mono。
-- 页面默认不加载框架 JS；只有主题切换和 Astro 内置 prefetch 是一点点脚本。
-- 滚动入场使用 CSS `animation-timeline: view()`，不支持的浏览器直接显示内容；不依赖 JS。
+- 首页展示最新的精选笔记及其封面，没有精选时展示最新笔记。近期笔记与项目来自内容集合。关于我区域的植物图版位于 `public/plates/`。
+- 暖纸与深色两套主题共用语义 token。带目录的文章与项目在宽屏使用双栏：正文与页标题左对齐，目录常驻右侧；窄屏使用折叠目录。导航支持系统降低透明度和增强对比度偏好。
+- 阅读界面遵循 Apple 的清晰层级、系统交互和辅助功能惯例。木刻封面与标题标识内容，工具靠近它所操作的正文。字号菜单展示三档文字大小，用勾选标出当前字号，支持方向键切换。分享优先唤起系统面板，受限时可复制链接。书签与字号保存在当前浏览器。
+- 标题使用 Newsreader（中文回退宋体），正文在 Apple 设备上优先使用系统字体，其他平台使用 Geist 与系统中文字体，标签/元信息使用 Geist Mono。
+- 正文、图版切换和移动端菜单可在禁用 JavaScript 时使用。全文搜索由 Pagefind 提供，主题切换和菜单收起使用原生脚本。
 - 移动端菜单使用原生 `<details>`，没有 JS 也能打开。
 - 所有页面都有 `<title>`、canonical、OG/Twitter、JSON-LD；新增页面请走 `BaseLayout` + `SEO`。
 - 每个页面只允许一个 `<h1>`；列表页使用 `SectionHeading as="h1"`。
@@ -167,7 +188,7 @@ draft: false
 
 ## 社交分享图
 
-`public/og.png` 是 1200×630 的静态图，源文件在 `scripts/og.html`。修改设计后用 Chrome 以 1200×630 视口截图覆盖即可。当前图片已经提交，构建不需要额外依赖。
+笔记的分享卡使用该篇封面，有笔记的主题合集使用首篇封面。Astro 在构建时按原图尺寸生成接近 40∶21 的 JPEG，并将实际宽高写入 Open Graph。其余页面使用 `public/og.png`。这张站点分享图的源文件在 `scripts/og.html`，可用 Chrome 以 1200×630 视口重新截图。
 
 ## 与 `.com` 站点的关系
 

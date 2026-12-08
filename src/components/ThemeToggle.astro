@@ -5,7 +5,7 @@ import { Moon, Sun } from "@lucide/astro";
 <button
   type="button"
   data-theme-toggle
-  class="size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+  class="size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
   aria-label="切换主题"
   title="切换主题"
 >
@@ -32,7 +32,10 @@ import { Moon, Sun } from "@lucide/astro";
     root.classList.toggle("dark", dark);
     root.style.colorScheme = dark ? "dark" : "light";
     root.dataset.theme = dark ? "dark" : "light";
-    root.dataset.pfTheme = dark ? "dark" : "light";
+    const browserTheme =
+      document.querySelector<HTMLMetaElement>("#browser-theme");
+    const tint = browserTheme?.dataset[root.dataset.theme];
+    if (browserTheme && tint) browserTheme.content = tint;
 
     if (toggle) {
       const label = dark ? "切换到浅色模式" : "切换到深色模式";

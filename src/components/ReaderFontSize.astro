@@ -1,0 +1,202 @@
+---
+import { Check, ChevronDown, Type } from "@lucide/astro";
+
+const sizes = [
+  { value: "standard", label: "标准字号" },
+  { value: "large", label: "大字号" },
+  { value: "extra", label: "特大字号" },
+];
+---
+
+<details class="size-picker" data-font-picker>
+  <summary>
+    <Type aria-hidden="true" class="size-4" />
+    <span class="sr-only">正文字号，</span>
+    <span class="current-size">{sizes[0].label}</span>
+    <ChevronDown aria-hidden="true" class="chevron size-3" />
+  </summary>
+  <fieldset class="choices">
+    <legend class="sr-only">正文字号</legend>
+    {sizes.map(({ value, label }) => (
+      <label>
+        <input
+          type="radio"
+          name="reader-font-size"
+          value={value}
+          checked={value === "standard"}
+        />
+        <span>{label}</span>
+        <Check aria-hidden="true" class="check size-4" />
+      </label>
+    ))}
+  </fieldset>
+</details>
+
+<script>
+  import { element } from "@/utils/dom";
+
+  const article = element(document, "article");
+  const picker = element<HTMLDetailsElement>(article, "[data-font-picker]");
+  const trigger = element(picker, "summary");
+  const choices = element(picker, ".choices");
+  const current = element(picker, ".current-size");
+  const radios = [...picker.querySelectorAll<HTMLInputElement>("input")];
+  const key = `garden:${import.meta.env.BASE_URL}:font-size`;
+
+  function applySize(radio: HTMLInputElement) {
+    radio.checked = true;
+    article.dataset.fontSize = radio.value;
+    current.textContent = radio.labels?.[0]?.textContent?.trim() ?? "";
+  }
+  function restoreSize() {
+    try {
+      const saved = localStorage.getItem(key);
+      applySize(radios.find((radio) => radio.value === saved) ?? radios[0]);
+    } catch {
+      // Reading preferences stay local to this page when storage is blocked.
+    }
+  }
+  function closePicker() {
+    picker.open = false;
+    trigger.focus({ preventScroll: true });
+  }
+
+  picker.addEventListener("toggle", () => {
+    if (!picker.open) return;
+    const { top, bottom } = trigger.getBoundingClientRect();
+    const below = document.documentElement.clientHeight - bottom;
+    picker.toggleAttribute(
+      "data-above",
+      below < choices.offsetHeight + 4 && top > below,
+    );
+  });
+  restoreSize();
+  window.addEventListener("pageshow", restoreSize);
+  window.addEventListener("storage", (event) => {
+    if (!event.key || event.key === key) restoreSize();
+  });
+  for (const radio of radios) {
+    radio.addEventListener("change", () => {
+      applySize(radio);
+      try {
+        localStorage.setItem(key, radio.value);
+      } catch {
+        // The selected size still applies.
+      }
+    });
+    radio.addEventListener("click", (event) => {
+      if (event.detail > 0) closePicker();
+    });
+  }
+  picker.addEventListener("keydown", (event) => {
+    if (!picker.open) return;
+    if (event.key === "Tab") {
+      requestAnimationFrame(() => {
+        if (!picker.contains(document.activeElement)) picker.open = false;
+      });
+    }
+    if (
+      event.key === "Escape" ||
+      (event.key === "Enter" && event.target instanceof HTMLInputElement)
+    ) {
+      event.preventDefault();
+      closePicker();
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (
+      picker.open &&
+      event.target instanceof Node &&
+      !picker.contains(event.target)
+    )
+      picker.open = false;
+  });
+</script>
+
+<style>
+  .size-picker {
+    position: relative;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding-inline: 0.6rem;
+    border-radius: var(--radius-lg);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover,
+  details[open] summary {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .current-size {
+    min-inline-size: 4em;
+  }
+  details[open] .chevron {
+    transform: rotate(180deg);
+  }
+  .choices {
+    position: absolute;
+    z-index: 20;
+    inset-block-start: calc(100% + 0.25rem);
+    inset-inline-start: 0;
+    inline-size: 10.75rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: 0 6px 24px color-mix(in oklab, black 12%, transparent);
+  }
+  .choices label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-lg);
+    line-height: 1.35;
+  }
+  details[data-above] .choices {
+    inset-block: auto calc(100% + 0.25rem);
+  }
+  .choices input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .choices label:has([value="large"]) {
+    font-size: 1.15rem;
+  }
+  .choices label:has([value="extra"]) {
+    font-size: 1.3rem;
+  }
+  .choices label:has(:checked) {
+    background: color-mix(in oklab, var(--primary) 9%, var(--card));
+    color: var(--primary);
+  }
+  @media (hover: hover) {
+    .choices label:hover {
+      background: var(--muted);
+    }
+  }
+  .choices label:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .choices label:not(:has(:checked)) .check {
+    visibility: hidden;
+  }
+</style>

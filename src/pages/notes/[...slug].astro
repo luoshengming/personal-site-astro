@@ -1,115 +1,115 @@
 ---
 import { render } from "astro:content";
-import { ArrowLeft, ArrowRight, Clock } from "@lucide/astro";
-import Toc from "@/components/Toc.astro";
-import Tag from "@/components/ui/Tag.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getPublishedNotes, type Note } from "@/utils/content";
-import { formatDate } from "@/utils/date";
+import { ArrowLeft, ArrowRight, BookOpen } from "@lucide/astro";
+import NoteByline from "@/components/NoteByline.astro";
+import ReaderTools from "@/components/ReaderTools.astro";
+import ReadingLayout from "@/layouts/ReadingLayout.astro";
+import {
+  getAllProjectIds,
+  getNoteSeries,
+  getPublishedNotes,
+  getPublishedProjects,
+} from "@/utils/content";
+import { getNoteCover } from "@/utils/note-cover";
+import { assertNoteProjects } from "@/utils/project-reference";
 import { getReadingTime } from "@/utils/reading-time";
 import { withBase } from "@/utils/url";
-
 export async function getStaticPaths() {
   const notes = await getPublishedNotes();
-
-  return notes.map((note) => ({
-    params: { slug: note.id },
-    props: { note },
-  }));
+  assertNoteProjects(notes, await getAllProjectIds());
+  const groups = await getNoteSeries(notes);
+  const projects = await getPublishedProjects();
+  return notes.map((note, index) => {
+    const group = groups.find((entry) => entry.id === note.data.series?.id);
+    const chapter =
+      group?.notes.findIndex((entry) => entry.id === note.id) ?? -1;
+    return {
+      params: { slug: note.id },
+      props: {
+        note,
+        group,
+        project: projects.find((entry) => entry.id === note.data.project?.id),
+        chapter,
+        newer: group ? group.notes[chapter + 1] : notes[index - 1],
+        older: group ? group.notes[chapter - 1] : notes[index + 1],
+      },
+    };
+  });
 }
-
-const { note } = Astro.props as { note: Note };
+const { note, newer, older, group, chapter, project } = Astro.props;
 const { Content, headings } = await render(note);
-const notes = await getPublishedNotes();
-const index = notes.findIndex((item) => item.id === note.id);
-const newer = index > 0 ? notes[index - 1] : undefined;
-const older = index < notes.length - 1 ? notes[index + 1] : undefined;
-const readingTime = getReadingTime(note.body);
+const { title, description, date, updated, tags } = note.data;
+const minutes = getReadingTime(note.body);
 ---
 
-<BaseLayout
-  title={note.data.title}
-  description={note.data.description}
-  type="article"
-  publishedTime={note.data.date}
-  tags={note.data.tags}
+<ReadingLayout
+  section="notes"
+  {title}
+  {description}
+  {date}
+  {updated}
+  {tags}
+  {headings}
+  cover={getNoteCover(note)}
 >
-  <article
-    class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20"
-    data-pagefind-body
-  >
+  {group && (
     <a
-      href={withBase("/notes/")}
-      class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      slot="series"
+      data-pagefind-ignore
+      class="text-action"
+      href={withBase(`/notes/series/${group.id}/`)}
     >
-      <ArrowLeft class="size-4" /> 所有笔记
+      <BookOpen class="size-4" aria-hidden="true" /> {group.data.title} · 第{" "}
+      {chapter + 1} 篇 / 共 {group.notes.length} 篇
     </a>
-
-    <header class="mt-8 max-w-3xl">
-      <div class="flex flex-wrap items-center gap-3 font-mono text-[0.68rem] text-muted-foreground">
-        <time datetime={note.data.date.toISOString()}>
-          {formatDate(note.data.date)}
-        </time>
-        <span aria-hidden="true">·</span>
-        <span class="inline-flex items-center gap-1">
-          <Clock class="size-3" /> {readingTime} 分钟
-        </span>
-      </div>
-
-      <h1 class="mt-4 text-balance font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
-        {note.data.title}
-      </h1>
-      <p class="mt-5 text-pretty text-lg leading-8 text-muted-foreground">
-        {note.data.description}
+  )}
+  <ReaderTools slot="tools" id={note.id} {title} />
+  <NoteByline slot="meta" {date} {updated} {minutes} />
+  <Content />
+  <Fragment slot="navigation">
+    {project && (
+      <p
+        data-pagefind-ignore
+        class="mt-8 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
+      >
+        相关项目{" "}
+        <a class="text-action" href={withBase(`/projects/${project.id}/`)}>
+          {project.data.title} <ArrowRight class="size-4" aria-hidden="true" />
+        </a>
       </p>
-      <div class="mt-5 flex flex-wrap gap-1.5">
-        {note.data.tags.map((tag) => (
-          <Tag tag={tag} />
-        ))}
-      </div>
-    </header>
-
-    <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
-      <div class="prose prose-stone max-w-3xl dark:prose-invert">
-        <Content />
-      </div>
-      <aside class="hidden lg:block">
-        <Toc headings={headings} />
-      </aside>
-    </div>
-
-    <nav
-      class="mt-16 flex flex-col gap-4 border-t border-border/70 pt-6 sm:flex-row sm:justify-between"
-      aria-label="文章导航"
-    >
-      {older ? (
-        <a
-          href={withBase(`/notes/${older.id}/`)}
-          class="group max-w-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-        >
-          <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-            更早
-          </span>
-          <span class="mt-1 flex items-center gap-1.5 text-sm text-foreground group-hover:text-primary">
-            <ArrowLeft class="size-3.5" /> {older.data.title}
-          </span>
-        </a>
-      ) : (
-        <span />
-      )}
-      {newer ? (
-        <a
-          href={withBase(`/notes/${newer.id}/`)}
-          class="group max-w-sm rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:text-right"
-        >
-          <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-            更新
-          </span>
-          <span class="mt-1 flex items-center gap-1.5 text-sm text-foreground group-hover:text-primary sm:justify-end">
-            {newer.data.title} <ArrowRight class="size-3.5" />
-          </span>
-        </a>
-      ) : null}
-    </nav>
-  </article>
-</BaseLayout>
+    )}
+    {(newer || older) && (
+      <nav
+        data-pagefind-ignore
+        aria-label="文章导航"
+        class="mt-12 grid gap-5 border-y border-border py-5 sm:grid-cols-2"
+      >
+        {older && (
+          <a href={withBase(`/notes/${older.id}/`)} class="group">
+            <span class="text-xs text-muted-foreground">
+              {group ? "专栏上一篇" : "上一篇"}
+            </span>
+            <span class="mt-2 flex items-center gap-2 font-serif group-hover:text-primary">
+              <ArrowLeft aria-hidden="true" class="size-4 shrink-0" />
+              {older.data.title}
+            </span>
+          </a>
+        )}
+        {newer && (
+          <a
+            href={withBase(`/notes/${newer.id}/`)}
+            class="group sm:col-start-2 sm:text-right"
+          >
+            <span class="text-xs text-muted-foreground">
+              {group ? "专栏下一篇" : "下一篇"}
+            </span>
+            <span class="mt-2 flex items-center gap-2 font-serif group-hover:text-primary sm:justify-end">
+              {newer.data.title}
+              <ArrowRight aria-hidden="true" class="size-4 shrink-0" />
+            </span>
+          </a>
+        )}
+      </nav>
+    )}
+  </Fragment>
+</ReadingLayout>

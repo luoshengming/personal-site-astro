@@ -1,0 +1,104 @@
+---
+import { Share } from "@lucide/astro";
+import ReaderFontSize from "@/components/ReaderFontSize.astro";
+import SaveNote from "@/components/SaveNote.astro";
+import { withBase } from "@/utils/url";
+
+type Props = { id: string; title: string };
+const { id, title } = Astro.props;
+---
+
+<div data-reader-tools data-pagefind-ignore hidden>
+  <fieldset class="tools" aria-label="阅读工具">
+    <SaveNote {id} {title} />
+    <ReaderFontSize />
+    <button type="button" data-share-title={title}>
+      <Share aria-hidden="true" class="size-4" /> 分享
+    </button>
+    <a class="list-link text-action" href={withBase("/notes/#saved")}>
+      查看清单
+    </a>
+  </fieldset>
+  <p
+    data-reader-message
+    role="status"
+    class="text-sm text-muted-foreground"
+  ></p>
+  <input
+    data-share-url
+    hidden
+    readonly
+    aria-label="文章分享链接"
+    class="my-2 w-full max-w-xl rounded-md border border-border bg-background p-2 text-sm"
+  />
+</div>
+<script>
+  import { element } from "@/utils/dom";
+
+  const article = element(document, "article");
+  const toolbar = element(article, "[data-reader-tools]");
+  const share = element<HTMLButtonElement>(toolbar, "[data-share-title]");
+  const message = element(toolbar, "[data-reader-message]");
+  const link = element<HTMLInputElement>(toolbar, "[data-share-url]");
+  share.addEventListener("click", async () => {
+    const url =
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ??
+      location.href;
+    message.textContent = "";
+    link.hidden = true;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: share.dataset.shareTitle, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      message.textContent = "文章链接已复制。";
+    } catch {
+      message.textContent = "复制下方链接即可分享。";
+      link.value = url;
+      link.hidden = false;
+      link.focus();
+      link.select();
+    }
+  });
+  toolbar.hidden = false;
+</script>
+<style>
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem;
+    padding-block: 0.35rem;
+  }
+  .list-link {
+    display: none;
+    margin-inline-start: 0.5rem;
+  }
+  .tools:has([aria-pressed="true"]) .list-link {
+    display: inline-flex;
+  }
+  .tools > button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding-inline: 0.6rem;
+    border-radius: var(--radius-lg);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .tools > button:hover {
+    background: var(--muted);
+  }
+  [data-reader-message]:not(:empty) {
+    margin-block: 0.3rem;
+  }
+</style>

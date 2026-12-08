@@ -5,7 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 import { AstroPWAIntegration } from "@vite-pwa/astro";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
+import { select } from "astro-expressive-code/hast";
 import pagefind from "astro-pagefind";
+import { site } from "./src/data/site.ts";
 
 const siteUrl = process.env.SITE_URL?.trim() || "https://luoshengming.cn";
 const rawBase = process.env.BASE_PATH?.trim() || "/";
@@ -25,13 +27,29 @@ export default defineConfig({
   },
   integrations: [
     expressiveCode({
+      plugins: [
+        {
+          name: "Keyboard access to wide code blocks",
+          hooks: {
+            postprocessRenderedBlock({ renderData: { blockAst } }) {
+              const pre =
+                blockAst.tagName === "pre" ? blockAst : select("pre", blockAst);
+              // Also allow horizontal keyboard scrolling before the overflow observer starts, or with JS off.
+              if (pre) pre.properties.tabIndex = 0;
+            },
+          },
+        },
+      ],
       themes: ["github-light", "github-dark"],
       useDarkModeMediaQuery: false,
       themeCssSelector: (theme) => `[data-theme="${theme.type}"]`,
     }),
     mdx(),
     sitemap({
-      filter: (page) => !page.endsWith("/404/") && !page.endsWith("/search/"),
+      filter: (page) =>
+        !["/404/", "/search/", "/tags/"].some(
+          (path) => new URL(page).pathname === `${basePrefix}${path}`,
+        ),
     }),
     pagefind(),
     AstroPWAIntegration({
@@ -40,13 +58,13 @@ export default defineConfig({
       manifest: {
         name: "luoshengming.cn",
         short_name: "luoshengming",
-        description: "luoshengming 的数字花园：笔记、项目与长期主义。",
+        description: site.description,
         lang: "zh-CN",
         start_url: `${basePrefix}/`,
         scope: `${basePrefix}/`,
         display: "standalone",
-        theme_color: "#2f6b4f",
-        background_color: "#f7f3ea",
+        theme_color: site.seo.themeColor.light,
+        background_color: site.seo.themeColor.light,
         icons: [
           {
             src: `${basePrefix}/pwa-192x192.png`,
@@ -69,8 +87,52 @@ export default defineConfig({
         ],
       },
       generateSW: {
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2,xml}"],
-        navigateFallback: `${basePrefix}/404.html`,
+        // This site has per-route HTML. The integration otherwise installs an SPA navigation fallback.
+        navigateFallback: null,
+        // Keep 404.html addressable. Workbox's directoryIndex resolves the other HTML routes.
+        manifestTransforms: [],
+        globPatterns: [
+          "**/*.{js,css,html,svg,png,webp,woff2,xml}",
+          "pagefind/**/*.{json,pagefind,pf_meta,pf_index,pf_filter,pf_fragment}",
+        ],
+        globIgnores: [
+          "_astro/*.webp",
+          "pagefind/*-ui.*",
+          "pagefind/pagefind-highlight.js",
+        ],
+        // Pagefind adds ts to its manifest request; q and scope select client-side results.
+        ignoreURLParametersMatching: [
+          /^utm_/,
+          /^fbclid$/,
+          /^q$/,
+          /^scope$/,
+          /^ts$/,
+        ],
+        // Resolve public directory aliases to Astro's actual precached files.
+        urlManipulation: ({ url }) => [
+          new URL(url.pathname.replace(/\/?$/, "/index.html"), url),
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, request }) =>
+              sameOrigin && request.mode === "navigate",
+            handler: "NetworkOnly",
+            options: {
+              precacheFallback: { fallbackURL: `${basePrefix}/404.html` },
+            },
+          },
+          {
+            urlPattern: ({ sameOrigin, request, url }) =>
+              sameOrigin &&
+              request.destination === "image" &&
+              /\/_astro\/[^/]+\.webp$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "cn-note-covers",
+              expiration: { maxEntries: 48, maxAgeSeconds: 30 * 24 * 60 * 60 },
+            },
+          },
+        ],
       },
     }),
   ],

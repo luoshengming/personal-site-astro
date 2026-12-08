@@ -1,0 +1,279 @@
+.garden-search [hidden] {
+  display: none;
+}
+.search-mast {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas: "intro art" "field art";
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--cover-paper);
+  color: var(--cover-ink);
+}
+.search-intro {
+  grid-area: intro;
+  padding: clamp(1.6rem, 4vw, 3.25rem) clamp(1.35rem, 4vw, 3rem) 0;
+}
+.search-intro p {
+  margin-top: 0.65rem;
+  color: var(--cover-secondary);
+  font-size: 0.875rem;
+}
+.search-art {
+  grid-area: art;
+  position: relative;
+  min-height: 14rem;
+}
+.search-art img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+}
+.query-area {
+  grid-area: field;
+}
+.query-field {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  margin: 1.65rem clamp(1.35rem, 4vw, 3rem) clamp(1.6rem, 3.8vw, 3rem);
+  padding-inline: 1rem 0.4rem;
+  min-height: 3.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  color: var(--muted-foreground);
+}
+.query-field:focus-within {
+  outline: 2px solid var(--cover-secondary);
+  outline-offset: 3px;
+}
+.query-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.3rem;
+  color: var(--foreground);
+  font-size: 1.05rem;
+  outline: none;
+}
+.query-field input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.query-field input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.query-field button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.recent-term {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  cursor: pointer;
+  color: var(--primary);
+  font-size: 0.875rem;
+}
+.recent-term:hover {
+  background: var(--muted);
+}
+.search-browse {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 5rem);
+  margin-top: 2.25rem;
+}
+.browse-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35rem;
+}
+.browse-heading h2 {
+  font: 600 clamp(1.35rem, 2.5vw, 1.8rem) / 1.3 var(--font-serif);
+}
+.browse-note {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.browse-thumb {
+  width: clamp(4.4rem, 10vw, 7rem);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  aspect-ratio: 1.65;
+}
+.browse-note time,
+.hit-meta {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.browse-note h3,
+.hit-title {
+  font: 550 clamp(1.14rem, 2.3vw, 1.55rem) / 1.4 var(--font-serif);
+  overflow-wrap: anywhere;
+}
+.browse-note h3 {
+  margin-top: 0.2rem;
+}
+.topic-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 1.75rem);
+}
+.topic-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.topic-total {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+.browse-note:hover h3,
+.hit-title:hover,
+.topic-list a:hover {
+  color: var(--primary);
+}
+.topic-count {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.search-scopes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  margin-top: 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+.search-scopes label {
+  position: relative;
+  cursor: pointer;
+}
+.search-scopes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.search-scopes span {
+  display: grid;
+  place-items: center;
+  padding-inline: clamp(0.7rem, 2.5vw, 1.4rem);
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.search-scopes input:checked + span {
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 650;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 15%, transparent);
+}
+.search-scopes input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+#search-status {
+  margin-block: 1.15rem 0.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+.result-list {
+  max-width: 54rem;
+}
+.search-hit {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.hit-copy {
+  min-width: 0;
+}
+.hit-image {
+  max-width: 18%;
+  aspect-ratio: 1.5;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.hit-excerpt {
+  margin-top: 0.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.93rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.hit-excerpt mark {
+  border-radius: 0.16em;
+  background: color-mix(in srgb, var(--accent) 32%, var(--background));
+  color: var(--foreground);
+}
+.hit-section {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 39.99rem) {
+  .search-mast {
+    grid-template-columns: minmax(0, 1fr) 29%;
+    grid-template-areas: "intro art" "field field";
+  }
+  .search-art {
+    min-height: 0;
+    margin: 1.1rem 1rem 0 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .search-intro {
+    padding: 1.25rem 0 0 1.15rem;
+  }
+  .query-field {
+    margin: 1.25rem 1rem 1.05rem;
+  }
+  .search-intro p {
+    font-size: 0.75rem;
+  }
+  .search-browse {
+    grid-template-columns: 1fr;
+    margin-top: 1.5rem;
+  }
+  .hit-image {
+    max-width: 17%;
+  }
+}
+@media (forced-colors: active) {
+  .search-scopes input:checked + span {
+    outline: 1px solid Highlight;
+  }
+}

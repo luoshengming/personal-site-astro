@@ -14,14 +14,14 @@
     "knip": "knip",
     "check": "astro check",
     "typecheck": "astro check",
-    "lint": "biome check && prettier --check \"**/*.astro\"",
-    "format": "biome check --write && prettier --write \"**/*.astro\""
+    "lint": "biome check && prettier --check \"**/*.astro\" \"src/content/notes/**/*.md\"",
+    "format": "biome check --write && prettier --write \"**/*.astro\" \"src/content/notes/**/*.md\""
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
-    "@lucide/astro": "^1.88.0",
+    "@lucide/astro": "^1.89.0",
     "astro": "^7.4.14",
     "astro-expressive-code": "^0.44.4",
     "astro-pagefind": "^2.0.1"

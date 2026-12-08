@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 4321;
+const port = 4357;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -19,8 +19,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm dev --port ${port}`,
-    reuseExistingServer: !process.env.CI,
+    command: `pnpm build && pnpm preview --ignore-lock --port ${port}`,
+    // The command builds first; reusing a leftover preview would test stale output.
+    reuseExistingServer: false,
     timeout: 120_000,
     url: `http://localhost:${port}`,
   },

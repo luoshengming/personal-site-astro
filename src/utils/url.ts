@@ -22,3 +22,9 @@ export function absoluteUrl(
 ): string {
   return new URL(withBase(path), origin).toString();
 }
+
+export const topicDirectory = "/search/#topics";
+
+export function topicUrl(tag: string): string {
+  return withBase(`/tags/${encodeURIComponent(tag)}/`);
+}

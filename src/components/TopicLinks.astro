@@ -1,0 +1,73 @@
+---
+import { ChevronRight } from "@lucide/astro";
+import { topicDirectory, topicUrl, withBase } from "@/utils/url";
+
+type Props = { label: string; topics: string[] };
+const { label, topics } = Astro.props;
+const names = [...new Set(topics)].slice(0, 4);
+---
+
+{names.length > 0 && (
+  <nav aria-label={label} class="topic-links">
+    <span>{label}</span>
+    <ul>
+      {names.map((name) => (
+        <li>
+          <a href={topicUrl(name)}>{name}</a>
+        </li>
+      ))}
+    </ul>
+    <a class="all-topics" href={withBase(topicDirectory)}>
+      全部主题 <ChevronRight class="size-3.5" aria-hidden="true" />
+    </a>
+  </nav>
+)}
+<style>
+  .topic-links,
+  ul,
+  a {
+    display: flex;
+    align-items: center;
+  }
+  .topic-links {
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    padding-block: 0.35rem;
+    border-block: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+  .topic-links > span {
+    font-weight: 600;
+  }
+  ul {
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+  }
+  a {
+    min-height: 44px;
+    color: var(--primary);
+    overflow-wrap: anywhere;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .all-topics {
+    gap: 0.15rem;
+    margin-inline-start: auto;
+  }
+  @media (max-width: 36rem) {
+    .topic-links {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    ul {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .all-topics {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+</style>

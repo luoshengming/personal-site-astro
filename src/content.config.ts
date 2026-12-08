@@ -1,17 +1,23 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { publicationDates } from "./utils/publication-dates";
 
 const notes = defineCollection({
   loader: glob({ base: "./src/content/notes", pattern: "**/*.{md,mdx}" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-    featured: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    publicationDates.safeExtend({
+      title: z.string(),
+      description: z.string(),
+      cover: z
+        .object({ src: image(), alt: z.string().trim().min(1) })
+        .optional(),
+      series: reference("series").optional(),
+      project: reference("projects").optional(),
+      tags: z.array(z.string()).default([]),
+      draft: z.boolean().default(false),
+      featured: z.boolean().default(false),
+    }),
 });
 
 const projects = defineCollection({
@@ -33,4 +39,12 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { notes, projects };
+const series = defineCollection({
+  loader: glob({ base: "./src/content/series", pattern: "*.json" }),
+  schema: z.object({
+    title: z.string().trim().min(1),
+    description: z.string().trim().min(1),
+  }),
+});
+
+export const collections = { notes, projects, series };

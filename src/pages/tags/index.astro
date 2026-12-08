@@ -1,36 +1,5 @@
 ---
-import SectionHeading from "@/components/SectionHeading.astro";
-import Tag from "@/components/ui/Tag.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import {
-  collectTags,
-  getPublishedNotes,
-  getPublishedProjects,
-} from "@/utils/content";
+import { topicDirectory, withBase } from "@/utils/url";
 
-const notes = await getPublishedNotes();
-const projects = await getPublishedProjects();
-const tags = collectTags(notes, projects);
+return Astro.redirect(withBase(topicDirectory), 301);
 ---
-
-<BaseLayout
-  title="标签"
-  description="按标签浏览 luoshengming 的笔记和项目。"
-  pagefindIgnore
->
-  <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
-    <SectionHeading
-      as="h1"
-      index="Index"
-      eyebrow="Tags"
-      title="标签"
-      description="所有笔记和项目里的主题。"
-    />
-
-    <div class="mt-12 flex flex-wrap gap-2">
-      {tags.map((tag) => (
-        <Tag tag={tag.name} count={tag.count} class="px-2.5 py-1 text-xs" />
-      ))}
-    </div>
-  </section>
-</BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import ProjectCard from "@/components/ProjectCard.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
+import TopicLinks from "@/components/TopicLinks.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getPublishedProjects } from "@/utils/content";
 
@@ -8,22 +9,23 @@ const projects = await getPublishedProjects();
 ---
 
 <BaseLayout
+  schemaType="CollectionPage"
   title="项目"
   description="luoshengming 正在构建的项目和实验。"
   pagefindIgnore
 >
   <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
-    <SectionHeading
-      as="h1"
-      index="Index"
-      eyebrow="Projects"
-      title="项目"
-      description="持续迭代的项目、实验，以及一些还没做完的小东西。"
-    />
+    <SectionHeading as="h1" title="项目" />
 
-    <div class="mt-12 grid gap-4 md:grid-cols-2">
+    <div class="mt-7">
+      <TopicLinks
+        label="项目主题"
+        topics={projects.flatMap((project) => project.data.tags.slice(0, 1))}
+      />
+    </div>
+    <div class="mt-4 max-w-3xl">
       {projects.map((project) => (
-        <ProjectCard project={project} />
+        <ProjectCard heading="h2" project={project} />
       ))}
     </div>
   </section>

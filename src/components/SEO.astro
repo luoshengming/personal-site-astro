@@ -1,65 +1,102 @@
 ---
+import { getImage } from "astro:assets";
 import { site } from "@/data/site";
+import type { NoteCover } from "@/utils/note-cover";
 import { absoluteUrl, withBase } from "@/utils/url";
 
 type Props = {
   title?: string;
   description?: string;
   image?: string;
+  cover?: NoteCover;
   type?: "website" | "article";
+  schemaType?:
+    | "WebSite"
+    | "WebPage"
+    | "CollectionPage"
+    | "SearchResultsPage"
+    | "Article"
+    | "BlogPosting";
+  path?: string;
   publishedTime?: Date;
+  modifiedTime?: Date;
   tags?: string[];
   noindex?: boolean;
+  feed?: { title: string; path: string };
 };
 
 const {
   title,
   description = site.description,
   image = site.seo.image,
+  cover,
   type = "website",
+  schemaType = type === "article"
+    ? "BlogPosting"
+    : title
+      ? "WebPage"
+      : "WebSite",
+  path,
   publishedTime,
+  modifiedTime,
   tags = [],
   noindex = false,
+  feed,
 } = Astro.props;
 
 const origin = Astro.site ?? new URL(site.url);
 const pageTitle =
   title && title !== site.title ? `${title} · ${site.name}` : site.title;
-const canonical = new URL(Astro.url.pathname, origin).toString();
-const imageUrl = absoluteUrl(image, origin);
+const canonical = new URL(
+  path ? withBase(path) : Astro.url.pathname,
+  origin,
+).toString();
+const scale = cover
+  ? Math.min(1, cover.src.width / 1200, cover.src.height / 630)
+  : 1;
+const previewWidth = Math.max(1, Math.floor(1200 * scale));
+const previewHeight = Math.max(1, Math.floor(630 * scale));
+const preview =
+  cover &&
+  (await getImage({
+    src: cover.src,
+    width: previewWidth,
+    height: previewHeight,
+    fit: "cover",
+    format: "jpeg",
+  }));
+const imageUrl = preview
+  ? new URL(preview.src, origin).href
+  : absoluteUrl(image, origin);
+const imageAlt = cover?.alt ?? pageTitle;
 const rssUrl = absoluteUrl("/rss.xml", origin);
 
-const jsonLd =
-  type === "article"
-    ? {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: title,
-        description,
-        datePublished: publishedTime?.toISOString(),
-        author: {
-          "@type": "Person",
-          name: site.author.name,
-          url: site.author.github,
-        },
-        mainEntityOfPage: canonical,
-        image: imageUrl,
-        keywords: tags.join(", "),
-        inLanguage: site.locale,
-      }
-    : {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: site.title,
-        url: absoluteUrl("/", origin),
-        description: site.description,
-        inLanguage: site.locale,
-        author: {
-          "@type": "Person",
-          name: site.author.name,
-          url: site.author.github,
-        },
-      };
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": schemaType,
+  name: title ?? site.title,
+  url: canonical,
+  description,
+  inLanguage: site.locale,
+  author: {
+    "@type": "Person",
+    name: site.author.name,
+    url: absoluteUrl("/#about", origin),
+    sameAs: site.author.github,
+  },
+  isPartOf:
+    schemaType === "WebSite"
+      ? undefined
+      : { "@type": "WebSite", name: site.title, url: absoluteUrl("/", origin) },
+  ...(type === "article" && {
+    headline: title,
+    datePublished: publishedTime?.toISOString(),
+    dateModified: modifiedTime?.toISOString(),
+    mainEntityOfPage: canonical,
+    image: imageUrl,
+    keywords: tags.join(", "),
+  }),
+};
 
 const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 ---
@@ -69,14 +106,11 @@ const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 <meta name="author" content={site.author.name} />
 <meta name="description" content={description} />
 <meta
+  id="browser-theme"
   name="theme-color"
-  media="(prefers-color-scheme: light)"
-  content="#f7f3ea"
-/>
-<meta
-  name="theme-color"
-  media="(prefers-color-scheme: dark)"
-  content="#171a15"
+  data-light={site.seo.themeColor.light}
+  data-dark={site.seo.themeColor.dark}
+  content={site.seo.themeColor.light}
 />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -90,9 +124,17 @@ const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 <link
   rel="alternate"
   type="application/rss+xml"
-  title={`${site.name} · RSS`}
-  href={rssUrl}
+  title={`${feed?.title ?? site.name} · RSS`}
+  href={feed ? absoluteUrl(feed.path, origin) : rssUrl}
 />
+{feed && (
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    title={`${site.name} · RSS`}
+    href={rssUrl}
+  />
+)}
 
 <meta property="og:type" content={type} />
 <meta property="og:locale" content="zh_CN" />
@@ -101,14 +143,17 @@ const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={imageUrl} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={pageTitle} />
+<meta property="og:image:width" content={String(previewWidth)} />
+<meta property="og:image:height" content={String(previewHeight)} />
+<meta property="og:image:alt" content={imageAlt} />
 {publishedTime && (
   <meta
     property="article:published_time"
     content={publishedTime.toISOString()}
   />
+)}
+{modifiedTime && (
+  <meta property="article:modified_time" content={modifiedTime.toISOString()} />
 )}
 {tags.map((tag) => (
   <meta property="article:tag" content={tag} />
@@ -118,6 +163,6 @@ const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageUrl} />
-<meta name="twitter:image:alt" content={pageTitle} />
+<meta name="twitter:image:alt" content={imageAlt} />
 
 <script type="application/ld+json" set:html={jsonLdString} />

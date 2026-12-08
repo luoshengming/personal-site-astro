@@ -1,88 +1,216 @@
 ---
-import { Rss } from "@lucide/astro";
+import { Bookmark, Rss } from "@lucide/astro";
 import NoteCard from "@/components/NoteCard.astro";
+import SaveNote from "@/components/SaveNote.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
-import Tag from "@/components/ui/Tag.astro";
+import SeriesCover from "@/components/SeriesCover.astro";
+import TopicLinks from "@/components/TopicLinks.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import {
-  collectTags,
-  getPublishedNotes,
-  getPublishedProjects,
-  type Note,
-} from "@/utils/content";
+import { getNoteSeries, getPublishedNotes } from "@/utils/content";
+import { archiveYear } from "@/utils/date";
 import { withBase } from "@/utils/url";
 
 const notes = await getPublishedNotes();
-const projects = await getPublishedProjects();
-const tags = collectTags(notes, projects);
-
-const byYear = new Map<string, Note[]>();
-
-for (const note of notes) {
-  const year = String(note.data.date.getFullYear());
-  const group = byYear.get(year) ?? [];
-  group.push(note);
-  byYear.set(year, group);
-}
+const series = await getNoteSeries(notes);
+const topics = notes.flatMap((note) => note.data.tags.slice(0, 1));
+const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
 ---
 
 <BaseLayout
+  schemaType="CollectionPage"
   title="笔记"
-  description="luoshengming 的笔记：关于构建、阅读与长期主义的持续记录。"
+  description="luoshengming 的建站、阅读与写作笔记，按专栏和时间归档。"
   pagefindIgnore
 >
-  <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
-    <SectionHeading
-      as="h1"
-      index="Index"
-      eyebrow="Notes"
-      title="笔记"
-      description="还在生长的想法，允许不完整。按时间倒序排列。"
-    />
-
-    <div class="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
-      <div>
-        {[...byYear.entries()].map(([year, items]) => (
-          <section class="mb-10 last:mb-0">
-            <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
-              {year}
-            </h2>
-            <div class="mt-2">
-              {items.map((note) => (
+  <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
+    <header class="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <SectionHeading as="h1" title="笔记档案" />
+      <a href={withBase("/subscribe/")} class="text-action">
+        <Rss class="size-4" aria-hidden="true" /> 订阅 RSS
+      </a>
+    </header>
+    <div class="grid gap-4">
+      {series.map((group) => (
+        <SeriesCover series={group} />
+      ))}
+    </div>
+    <div class="mt-6">
+      <TopicLinks label="笔记主题" {topics} />
+    </div>
+    <div class="mt-8 max-w-4xl">
+      <div id="saved">
+        <h2 class="sr-only">笔记列表</h2>
+        <div data-list-controls hidden>
+          <fieldset class="list-switch" aria-label="筛选笔记">
+            <button type="button" data-view="all" aria-pressed="true">
+              全部笔记 <span>{notes.length}</span>
+            </button>
+            <button type="button" data-view="saved" aria-pressed="false">
+              <Bookmark aria-hidden="true" class="size-3.5" /> 稍后读{" "}
+              <span data-saved-count>0</span>
+            </button>
+          </fieldset>
+        </div>
+        <p class="sr-only" role="status" data-list-status></p>
+        <div data-list-empty hidden class="border-b border-border py-12">
+          <h3 class="font-serif text-2xl">还没有收藏的笔记</h3>
+          <p class="mt-2 text-sm leading-6 text-muted-foreground">
+            轻点笔记旁的书签，就能在这台设备上找到它。
+          </p>
+          <button
+            type="button"
+            class="text-action mt-3 cursor-pointer"
+            data-show-all
+          >
+            浏览全部笔记
+          </button>
+        </div>
+        {[...byYear].map(([year, items]) => (
+          <section data-archive-year class="mt-6">
+            <h3 class="font-mono text-xs text-muted-foreground">{year}</h3>
+            {items.map((note) => (
+              <div data-note-row={note.id} class="archive-row">
                 <NoteCard note={note} />
-              ))}
-            </div>
+                <SaveNote id={note.id} title={note.data.title} compact />
+              </div>
+            ))}
           </section>
         ))}
       </div>
-
-      <aside class="space-y-4">
-        <div class="rounded-2xl border border-border/70 bg-card/50 p-5">
-          <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground">
-            标签
-          </h2>
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            {tags.map((tag) => (
-              <Tag tag={tag.name} count={tag.count} />
-            ))}
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-border/70 bg-card/50 p-5">
-          <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground">
-            RSS
-          </h2>
-          <p class="mt-2 text-sm leading-6 text-muted-foreground">
-            用阅读器订阅，更新会自己出现。
-          </p>
-          <a
-            href={withBase("/rss.xml")}
-            class="link-underline mt-3 inline-flex items-center gap-1.5 text-sm text-foreground"
-          >
-            <Rss class="size-3.5" /> 订阅
-          </a>
-        </div>
-      </aside>
     </div>
   </section>
 </BaseLayout>
+<script>
+  import { element } from "@/utils/dom";
+  import { isSaved, observeReadingList } from "@/utils/reading-list";
+
+  const controls = element(document, "[data-list-controls]");
+  const empty = element(document, "[data-list-empty]");
+  const rows = document.querySelectorAll<HTMLElement>("[data-note-row]");
+  const views =
+    controls.querySelectorAll<HTMLButtonElement>("button[data-view]");
+  const status = element(document, "[data-list-status]");
+  const savedCount = element(controls, "[data-saved-count]");
+
+  function refresh() {
+    const savedOnly = location.hash === "#saved";
+    let count = 0;
+    for (const row of rows) {
+      const saved = isSaved(row.dataset.noteRow ?? "");
+      if (saved) count++;
+      const hide = savedOnly && !saved;
+      if (hide && row.contains(document.activeElement)) views[1].focus();
+      row.hidden = hide;
+    }
+    for (const year of document.querySelectorAll<HTMLElement>(
+      "[data-archive-year]",
+    )) {
+      year.hidden = !year.querySelector("[data-note-row]:not([hidden])");
+    }
+    for (const button of views) {
+      button.setAttribute(
+        "aria-pressed",
+        String((button.dataset.view === "saved") === savedOnly),
+      );
+    }
+    savedCount.textContent = String(count);
+    empty.hidden = !(savedOnly && count === 0);
+    status.textContent = savedOnly
+      ? `稍后读，共 ${count} 篇`
+      : `全部笔记，共 ${rows.length} 篇`;
+  }
+  function selectView(saved: boolean) {
+    const url = new URL(location.href);
+    url.hash = saved ? "saved" : "";
+    if (url.href !== location.href) history.pushState(null, "", url);
+    refresh();
+  }
+  for (const button of views)
+    button.addEventListener("click", () =>
+      selectView(button.dataset.view === "saved"),
+    );
+  element(document, "[data-show-all]").addEventListener("click", () => {
+    selectView(false);
+    views[0].focus();
+  });
+  window.addEventListener("popstate", refresh);
+  window.addEventListener("hashchange", refresh);
+  observeReadingList(refresh);
+  controls.hidden = false;
+</script>
+<style>
+  .list-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+  }
+  .list-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding-inline: 0.85rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+  .list-switch [aria-pressed="true"] {
+    background: var(--background);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 16%, transparent);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .list-switch span {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+  }
+  .archive-row:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+  }
+  .archive-row > :global(a) {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+  }
+  .archive-row > :global([data-save-note]) {
+    margin-top: 0.7rem;
+  }
+  @media (max-width: 35rem) {
+    .archive-row:not([hidden]) {
+      display: grid;
+    }
+    .archive-row > :global(a),
+    .archive-row > :global([data-save-note]) {
+      grid-area: 1 / 1;
+    }
+    .archive-row > :global([data-save-note]) {
+      position: relative;
+      justify-self: end;
+      align-self: start;
+      margin: 0;
+    }
+    .archive-row :global(time) {
+      display: block;
+      min-height: 1.5rem;
+      padding-inline-end: 2.75rem;
+    }
+    .archive-row :global([role="status"]:not(:empty)) {
+      position: absolute;
+      inset-inline-end: 0;
+      top: 100%;
+      width: max-content;
+      max-width: 13rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--background);
+    }
+  }
+</style>

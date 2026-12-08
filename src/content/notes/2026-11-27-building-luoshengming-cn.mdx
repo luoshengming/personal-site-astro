@@ -1,41 +1,46 @@
 ---
 title: "从 0 到 1 搭建 luoshengming.cn"
-description: "从 Next.js 16 的基线，到 Astro 7、GitHub Pages、自定义域名和 HTTPS：一次真实的静态站搭建复盘。"
+description: "我把 .com 和 .cn 的首屏都测了一遍：脚本体积、Lighthouse 数据，以及 GitHub Pages 的部署与域名配置。"
 date: 2026-11-27T21:00:00+08:00
+updated: 2026-12-08
+series: building-the-garden
+project: astro-garden
 tags: ["Astro", "静态站点", "工程化", "复盘"]
+cover:
+  src: "../../assets/covers/mountain-valley.webp"
+  alt: "落日下的群峰与松林，溪流沿着山谷蜿蜒而下"
 featured: true
 ---
 
-> 这不是一篇 Astro 教程，而是一次真实的搭建复盘：做了什么、哪里坏了、下次会怎么改。这次从 review、脚手架到部署和 DNS 排查，都是和 Claude Code 一起完成的；文章记录的是我的判断和取舍。
+> 这不是一篇 Astro 教程，而是这个站点的设计与取舍记录：内容模型、阅读版式、搜索、部署和 DNS 配置，以及仍然适用的约束。文中只写当前做法。
 
-## 起点：先有一个能跑的 Next.js 站
+## 基线：Next.js 站点
 
-2026 年 11 月，我先有了 `luoshengming.com`。它用 Next.js 16、React 19、TypeScript 7、Tailwind CSS 4 和 shadcn/ui 搭建，`output: "export"` 之后部署在 GitHub Pages 上。构建、类型检查、部署都正常，自定义域名和 HTTPS 也已经跑通。
+`luoshengming.com` 是这套对照的基线。它用 Next.js 16、React 19、TypeScript 7、Tailwind CSS 4 和 shadcn/ui 搭建，`output: "export"` 之后部署在 GitHub Pages 上。构建、类型检查、部署都正常，自定义域名和 HTTPS 也已经跑通。
 
-但把它当成一个“纯静态个人站”来看，有些地方不太对劲：
+作为纯静态个人站，它的首屏成本是：
 
-- 构建产物里的 JS 约 751KB，gzip 后 235KB；
-- 移动端 Lighthouse Performance 80，LCP 3.0s，TBT 530ms；
+- 首页加载的 JS 约 927KB，gzip 后 298KB；移动端 Lighthouse Performance 95，LCP 1.3s，TBT 260ms；
 - 首屏的标题、描述、按钮都被 `Reveal` 包着，SSR 输出 `opacity: 0`，要等 React hydration 之后才淡入；
 - 如果 JS 加载失败，首屏除了 header 和 Stack 条之外是空白的；
-- 另外还有移动端 4px 横向滚动、锚点偏移、缺少 OG 图、一个对比度不达标的小标签，以及文档里已经失效的 Corepack 命令。
+- 另外还有移动端 4px 横向滚动和缺少 OG 图。
 
-这些问题不是“写错了”，而是取舍的代价：Next.js 是一个很好的应用框架，但把这个单页静态站做得这么重，收益并不明显。于是有了第二个想法：用 Astro 再搭一套，放在 `luoshengming.cn`，不是为了替代 `.com`，而是做一次对照实验。
+这些问题不是“写错了”，而是取舍的代价：Next.js 是一个很好的应用框架，但把这个单页静态站做得这么重，收益并不明显。`.cn` 用 Astro 再搭一套，不是为了替代 `.com`，而是做一次对照实验。
 
 ## 为什么是 Astro 7
 
-Astro 7.0 在 2026 年 6 月发布，当前版本 7.4.13。它吸引我的不是“又一个框架”，而是几个很具体的点：
+Astro 7.0 在 2026 年 6 月发布，当前版本 7.4.14。它吸引我的不是“又一个框架”，而是几个很具体的点：
 
 - 默认不向浏览器发送框架运行时，页面就是 HTML；
 - Content Collections 把内容的 schema、查询和路由串起来；
 - MDX、RSS、sitemap、Fonts API 这些内容站需要的东西，官方都有；
 - 7 的构建栈换成了 Vite 8 + Rolldown，`.astro` 编译器换成了 Rust 版本，构建很快；
-- 需要交互时仍然可以加 islands，但这个站暂时不需要。
+- 需要交互时仍然可以加 islands；当前用原生脚本实现阅读工具和搜索，站点不加载框架运行时。
 
-所以这次的定位很清楚：
+两个站的定位：
 
 - `.com`：Next.js 16，保留 React 生态和应用能力，作为基线；
-- `.cn`：Astro 7，内容优先、默认零 JS，作为更轻的静态方案；
+- `.cn`：Astro 7，内容优先、不加载框架运行时，作为更轻的静态方案；
 - 两个站点共享同一套个人叙事和内容字段，但不共享运行时。
 
 ## 先把地基画出来
@@ -44,33 +49,41 @@ Astro 7.0 在 2026 年 6 月发布，当前版本 7.4.13。它吸引我的不是
 
 ```text
 src/
+  assets/covers/
   content/
     notes/
     projects/
+    series/
   content.config.ts
-  layouts/BaseLayout.astro
+  layouts/
   components/
   pages/
   styles/global.css
   utils/
 ```
 
-`src/content.config.ts` 用 `glob` loader 和 Zod 定义了两个集合：
+`src/content.config.ts` 用 `glob` loader 和 Zod 定义了笔记、项目和专栏三个集合：
 
 ```ts
 const notes = defineCollection({
   loader: glob({ base: "./src/content/notes", pattern: "**/*.{md,mdx}" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    publicationDates.safeExtend({
+      title: z.string(),
+      description: z.string(),
+      cover: z
+        .object({ src: image(), alt: z.string().trim().min(1) })
+        .optional(),
+      series: reference("series").optional(),
+      project: reference("projects").optional(),
+      tags: z.array(z.string()).default([]),
+      draft: z.boolean().default(false),
+      featured: z.boolean().default(false),
+    }),
 });
 ```
 
-有了这个 schema，标题、日期、标签、草稿状态都是类型安全的；新增一篇文章只需要丢一个 `.md` 或 `.mdx` 文件进去。标签页、RSS、sitemap、上一篇/下一篇都可以从同一份数据推导出来，不需要手工维护列表。
+有了这个 schema，标题、日期、标签、草稿状态都是类型安全的；新增一篇文章只需要丢一个 `.md` 或 `.mdx` 文件进去。标签合集、专栏、RSS、sitemap 和篇间导航都可以从同一份数据推导出来，不需要手工维护列表。
 
 页面层做了几件事：
 
@@ -78,8 +91,8 @@ const notes = defineCollection({
 - `SEO` 组件统一 title、canonical、OG/Twitter、JSON-LD、RSS link；
 - 列表页用 `SectionHeading as="h1"`，详情页用自己的 `<h1>`，保证每页只有一个 h1；
 - `withBase()` / `absoluteUrl()` 统一处理 GitHub Pages 的项目路径和自定义域名；
-- `/notes/`、`/projects/`、`/tags/` 和详情页全部在构建时静态生成；
-- RSS、sitemap、robots、404 和 1200×630 的 OG 图都是基础设施的一部分。
+- `/notes/`、`/projects/`、`/tags/<tag>/` 和详情页全部在构建时静态生成；
+- RSS、sitemap、robots、404 和按封面生成的分享图都是基础设施的一部分。
 
 ## 真正花时间的地方
 
@@ -87,15 +100,14 @@ const notes = defineCollection({
 
 ### 1. 让首屏不依赖 JS
 
-这是从 Next 版本里带过来的最重要的一条教训。Astro 版本里：
+首屏不依赖 JS 是这套方案最重要的一条约束。Astro 版本里：
 
-- 首屏用 CSS 入场动画，内容从一开始就可见；
-- 首屏以下用 CSS `animation-timeline: view()` 做滚动入场，不支持的浏览器直接显示内容；
+- 首屏直接输出，内容从一开始就可见；
 - 移动端菜单用原生 `<details>`，没有 JS 也能打开；
-- 主题切换是唯一必须的脚本，放在 `<head>` 里同步执行，避免 FOUC；
+- 主题脚本放在 `<head>` 里同步执行，避免 FOUC；阅读工具和搜索脚本只做增强，正文不依赖它们；
 - 所有“隐藏内容”的样式都有无 JS 兜底。
 
-结果就是：JS 只有 2.4KB（gzip 1.1KB），即使脚本被完全阻止，正文仍然可读。
+结果就是：首页 JS 5.5KB（gzip 2.8KB），文章页 11.4KB（gzip 6.0KB），即使脚本被完全阻止，正文仍然可读。
 
 ### 2. basePath 与自定义域名
 
@@ -104,7 +116,7 @@ GitHub Pages 的项目站和自定义域名，路径前缀不一样：
 - 预览：`https://luoshengming.github.io/personal-site-astro/`，需要 `/personal-site-astro` 前缀；
 - 正式：`https://luoshengming.cn/`，根路径。
 
-如果硬编码其中一种，切换域名时就要改一堆链接。这次用 `SITE_URL` / `BASE_PATH` 两个环境变量，在 `astro.config.mjs` 里读取：
+如果硬编码其中一种，切换域名时就要改一堆链接。站点用 `SITE_URL` / `BASE_PATH` 两个环境变量，在 `astro.config.mjs` 里读取：
 
 ```js
 const siteUrl = process.env.SITE_URL?.trim() || "https://luoshengming.cn";
@@ -115,64 +127,60 @@ GitHub Actions 里的 `actions/configure-pages` 会输出 `origin` 和 `base_pat
 
 ### 3. 工具链的“最新”不等于“能一起工作”
 
-这次踩到的几个版本问题：
+几个版本约束：
 
 - TypeScript 用 6.0.3，而不是 7.0.2：`@astrojs/check` 的 peer range 还是 `^5 || ^6`，升到 7 会让 `astro check` 失效；
 - `.astro` 文件交给 Prettier + `prettier-plugin-astro`，而不是 Biome 的 HTML formatter：Biome 的 Astro 支持仍是实验性，表达式缩进会被打乱；
 - JS/TS/CSS/JSON 交给 Biome，分工明确；
-- Node 26 不再随附 Corepack，文档里的 `corepack pnpm` 会直接失败，改用 `npx pnpm@12.23.0` 或全局安装；
+- Node 26 不再随附 Corepack，文档里的 `corepack pnpm` 会直接失败，改用 `npx --yes pnpm@12.26.0` 或全局安装；
 - `@tailwindcss/typography` 固定了有漏洞的 `postcss-selector-parser@6.0.10`，在 `pnpm-workspace.yaml` 里 override 到 6.1.6，`pnpm audit` 才干净。
 
 这些都不是“框架问题”，而是长期维护里必须处理的边界。
 
-### 4. GitHub Pages 的两次坑
+### 4. GitHub Pages 的部署与自定义域名
 
-第一次部署失败，报错是：
+工作流只负责构建和部署，Pages 本身要先在仓库设置/API 里开启。`configure-pages` 的 `enablement: true` 用 `GITHUB_TOKEN` 创建 Pages 时权限不够，会报：
 
 ```text
 Create Pages site failed. Resource not accessible by integration
 ```
 
-原因是新仓库的 Pages 还没开启，`configure-pages` 的 `enablement: true` 用 `GITHUB_TOKEN` 创建 Pages 时权限不够。解决方式是先在仓库设置/API 里开启 Pages，然后在工作流里去掉自动开启，只保留构建和部署。
+自定义域名的约束：
 
-第二次是自定义域名：
-
-- `public/CNAME` 不能提前加，否则预览地址会重定向到还没接好的域名；
-- `luoshengming.cn` 以前被某个 GitHub Pages 站点占用，GitHub 会拒绝直接绑定，报 `custom domain is already taken`；
-- 需要先在 GitHub 账号设置里加 TXT 记录验证所有权，再在百度云解析里加 `_github-pages-challenge-...` 的 TXT；
+- `public/CNAME` 要在域名接好后再加，否则预览地址会重定向到还没接好的域名；
+- 域名如果曾被其他 GitHub Pages 站点占用，GitHub 会拒绝绑定并报 `custom domain is already taken`；
+- 先在 GitHub 账号设置里加 TXT 记录验证所有权，再在百度云解析里加 `_github-pages-challenge-...` 的 TXT；
 - 验证通过后，Pages 的 `protected_domain_state` 变成 `verified`，再设置 Custom domain、开 Enforce HTTPS，证书才会签发。
 
-这次证书是 Let's Encrypt，覆盖 `luoshengming.cn` 和 `www.luoshengming.cn`。中间浏览器提示过一次“不安全”，大概率是证书刚签发、边缘节点或浏览器还在用旧缓存；强刷后正常。
+证书由 Let's Encrypt 签发，覆盖 `luoshengming.cn` 和 `www.luoshengming.cn`。
 
-### 5. `www` 的尾巴
+### 5. `www` 与 apex
 
-写这篇文章时，`www.luoshengming.cn` 还是 A 记录。GitHub Pages 对 apex + www 的推荐配置是：
+GitHub Pages 对 apex + www 的推荐配置是：
 
 - apex 用 A/AAAA 指向 GitHub Pages；
 - `www` 用 CNAME 指向 `luoshengming.github.io`；
 - GitHub Pages 会自动把 www 301 到 apex。
 
-所以 HTTP 访问 `www` 会跳到 `https://luoshengming.cn/`，但直接访问 `https://www.luoshengming.cn` 仍可能 404，直到把 www 改成 CNAME。这是最后一条待清理的 DNS 记录，不影响主域名。
+当前两条记录都已按这个配置：`www.luoshengming.cn` 是 CNAME，apex 指向 GitHub Pages 的 A 记录；HTTP 和 HTTPS 的 `www` 都会跳到 `https://luoshengming.cn/`。
 
 ## 结果
 
-Astro 版本的数字：
+Astro 版本的数字（本地 production 构建，Lighthouse 13，移动端模拟）：
 
-- JS：2.4KB raw / 1.1KB gzip
-- CSS：49KB raw / 9KB gzip
-- 字体：108KB（三个 woff2，latin subset）
-- 本地 production 构建的移动端 Lighthouse：Performance 99、A11y 100、Best Practices 100、SEO 100
-- LCP 0.8s，TBT 130ms，CLS 0
+- 首页 JS：5.5KB raw / 2.8KB gzip（含内联脚本）；文章页：11.4KB / 6.0KB
+- 首页 CSS：52KB raw / 11KB gzip（含内联样式）；字体：111KB（三个 woff2，latin subset）
+- Lighthouse：Performance 95–99；Accessibility、Best Practices、SEO 均为 100
+- LCP 2.0–2.5s，TBT 10–240ms，CLS ≤ 0.002（本机多次运行的范围）
 
-Next 版本作为基线：
+Next 版本作为基线（同一台机器、同一个 Lighthouse 配置）：
 
-- JS：751KB raw / 235KB gzip
-- 移动端 Lighthouse Performance 80
-- LCP 3.0s，TBT 530ms
+- 首页加载的 JS：927KB raw / 298KB gzip
+- Lighthouse：Performance 95；LCP 1.3s，TBT 260ms
 
-这不是严格意义上的同条件对比：两个站的组件、交互和页面数量不同。但对一个以内容为主的个人站来说，方向很清楚：**首屏不应该为框架运行时买单**。
+两个站的 Lighthouse 性能分接近，但首屏成本和无 JS 可读性差别很大：`.cn` 的首屏只加载几 KB 脚本，脚本被阻止时正文仍然可读；`.com` 仍然依赖框架运行时和 hydration。对一个以内容为主的个人站来说，方向很清楚：**首屏不应该为框架运行时买单**。
 
-## 如果再来一次
+## 经验
 
 - 先定内容模型，再写组件；内容结构稳定之后，页面只是投影。
 - 首屏从第一天起就不依赖 JS；不要用 `opacity: 0` 等 hydration。
@@ -182,14 +190,10 @@ Next 版本作为基线：
 - OG 图、favicon、RSS、sitemap、JSON-LD 这些“非业务”的东西越早做越省事。
 - 两个站点的内容字段保持同构，更新时同步两边；不要共享运行时。
 
-## 下一步
+## 接下来
 
-这个站现在还是一座刚铺好路的园子。接下来要做的是：
+站点的基建已经就位：内容模型、阅读版式、搜索、订阅、分享和离线能力都在跑。接下来要做的是：
 
-- 把真实的笔记和项目慢慢搬进来；
-- 给每篇文章生成独立的 OG 图；
-- 需要搜索时加 Pagefind；
+- 持续写作，把真实的笔记和项目沉淀进来；
 - 保持 `.com` 和 `.cn` 的内容同步；
 - 继续把 Lighthouse 和可访问性当作硬指标，而不是发布前的临时检查。
-
-从 0 到 1 的这一步已经完成。剩下的，是从 1 到 N。

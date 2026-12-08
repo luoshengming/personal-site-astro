@@ -1,9 +1,11 @@
 ---
-
 title: "最近读到的三件事"
 description: "关于注意力、复利，以及把复杂问题写简单。"
 date: 2026-11-12
 tags: ["阅读", "思考"]
+cover:
+  src: "../../assets/covers/reading-window.webp"
+  alt: "窗边的书摞上翻开一本书，午后的枝影落在墙上"
 ---
 
 ## 注意力是稀缺资源

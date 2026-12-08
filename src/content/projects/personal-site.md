@@ -1,7 +1,7 @@
 ---
 
 title: "personal-site"
-description: "Next.js 16 版本的个人站，应用能力更完整，也是这次 Astro 对照实验的基线。"
+description: "我用 Next.js 写的另一个个人站，部署在 luoshengming.com。"
 date: 2026-11-26
 tags: ["Next.js", "React", "TypeScript"]
 status: "维护中"

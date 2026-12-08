@@ -1,7 +1,7 @@
 ---
 
 title: "Vibe Coding"
-description: "通用应用开发平台，探索与 AI 协作构建应用的边界。"
+description: "一个用来和 AI 一起写应用的开发平台。"
 date: 2026-11-18
 tags: ["AI", "Platform"]
 status: "构建中"

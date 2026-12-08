@@ -1,48 +1,37 @@
 ---
-import { Rss } from "@lucide/astro";
+import { ArrowUpRight, Rss } from "@lucide/astro";
 import GitHubIcon from "@/components/icons/GitHubIcon.astro";
 import { site } from "@/data/site";
 import { withBase } from "@/utils/url";
-
-const year = new Date().getFullYear();
 ---
 
-<footer class="mt-24 border-t border-border/70" data-pagefind-ignore>
-  <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-    <p>
-      © {year} {site.name}
+<footer
+  class="mx-auto mt-16 w-full max-w-6xl px-5 sm:px-8"
+  data-pagefind-ignore
+>
+  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-foreground/50 py-6 text-xs text-muted-foreground">
+    <p class="font-mono">
+      © {new Date().getFullYear()} {site.name}
     </p>
-
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-      <span class="text-muted-foreground">{site.footer.note}</span>
-      <div class="flex items-center gap-1">
-        <a
-          href={withBase("/rss.xml")}
-          aria-label="RSS"
-          title="RSS"
-          class="inline-flex size-8 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <Rss class="size-4" />
-        </a>
-        <a
-          href={site.author.github}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="GitHub"
-          title="GitHub"
-          class="inline-flex size-8 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <GitHubIcon class="size-4" />
-        </a>
-        <a
-          href={site.author.site}
-          target="_blank"
-          rel="noreferrer"
-          class="ml-2 rounded-md px-2 py-1 font-mono text-[0.68rem] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          luoshengming.com
-        </a>
-      </div>
-    </div>
+    <nav aria-label="页脚" class="flex flex-wrap items-center gap-5">
+      <a
+        href={withBase("/subscribe/")}
+        class="inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 gap-1.5 hover:text-primary"
+      >
+        <Rss aria-hidden="true" class="size-3.5" /> 订阅
+      </a>
+      <a
+        href={site.author.github}
+        class="inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 gap-1.5 hover:text-primary"
+      >
+        <GitHubIcon class="size-3.5" /> GitHub
+      </a>
+      <a
+        href={site.author.site}
+        class="inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 gap-1 hover:text-primary"
+      >
+        luoshengming.com <ArrowUpRight class="size-3.5" aria-hidden="true" />
+      </a>
+    </nav>
   </div>
 </footer>

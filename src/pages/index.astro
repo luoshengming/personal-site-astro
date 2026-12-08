@@ -1,187 +1,288 @@
 ---
-import { ArrowRight, Rss } from "@lucide/astro";
-import GitHubIcon from "@/components/icons/GitHubIcon.astro";
-import NoteCard from "@/components/NoteCard.astro";
+import { ArrowRight, ArrowUpRight } from "@lucide/astro";
+import NoteCoverImage from "@/components/NoteCoverImage.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
-import Button from "@/components/ui/Button.astro";
+import SpecimenPlate from "@/components/SpecimenPlate.astro";
 import { site } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getPublishedNotes, getPublishedProjects } from "@/utils/content";
+import { formatDate } from "@/utils/date";
+import { getNoteCover } from "@/utils/note-cover";
+import { getReadingTime } from "@/utils/reading-time";
 import { withBase } from "@/utils/url";
 
-const notes = (await getPublishedNotes()).slice(0, 3);
-const projects = (await getPublishedProjects())
-  .filter((project) => project.data.featured)
-  .slice(0, 3);
+const [notes, projects] = await Promise.all([
+  getPublishedNotes(),
+  getPublishedProjects(),
+]);
+const cover = notes.find((note) => note.data.featured) ?? notes[0];
+const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
 ---
 
 <BaseLayout pagefindIgnore>
-  <section class="relative">
-    <div class="mx-auto grid w-full max-w-6xl gap-12 px-5 pb-16 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16 lg:pb-24">
-      <div>
-        <p class="enter inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur">
-          <span
-            class="size-1.5 rounded-full bg-primary shadow-[0_0_12px_var(--primary)]"
-            aria-hidden="true"
-          ></span>
-          {site.hero.eyebrow}
-        </p>
-
-        <h1 class="enter enter-delay-1 mt-7 font-serif text-[clamp(2.6rem,6vw,4.5rem)] leading-[1.05] tracking-[-0.03em]">
-          {site.hero.title[0]}
-          <span class="block text-primary">{site.hero.title[1]}</span>
-        </h1>
-
-        <p class="enter enter-delay-2 mt-7 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-          {site.hero.description}
-        </p>
-
-        <div class="enter enter-delay-3 mt-9 flex flex-wrap items-center gap-3">
-          <Button href={withBase(site.hero.primaryCta.href)} size="lg">
-            {site.hero.primaryCta.label}
-            <ArrowRight class="size-4" />
-          </Button>
-          <Button
-            href={site.hero.secondaryCta.href}
-            external
-            variant="outline"
-            size="lg"
+  <div class="journal mx-auto w-full max-w-6xl px-5 sm:px-8">
+    <section class="cover" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        {cover && (
+          <p class="cover-byline">
+            <span>{site.author.name}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={cover.data.date.toISOString()}>
+              {formatDate(cover.data.date)}
+            </time>
+          </p>
+        )}
+        <h1 id="cover-title">{cover?.data.title ?? "数字花园"}</h1>
+        <p class="cover-deck">{cover?.data.description ?? site.description}</p>
+        {cover && (
+          <a
+            class="cover-link"
+            href={withBase(`/notes/${cover.id}/`)}
+            aria-label={`阅读全文：${cover.data.title}`}
           >
-            <GitHubIcon class="size-4" />
-            {site.hero.secondaryCta.label}
-          </Button>
-        </div>
+            阅读全文 <ArrowRight class="size-4" aria-hidden="true" />
+          </a>
+        )}
       </div>
+      <div class="feature-art">
+        <NoteCoverImage cover={getNoteCover(cover)} />
+      </div>
+    </section>
 
-      <aside class="enter enter-delay-2 w-full lg:max-w-sm lg:justify-self-end">
-        <div class="rounded-2xl border border-border/70 bg-card/70 p-6 shadow-xl shadow-black/5 backdrop-blur-sm dark:shadow-black/30">
-          <div class="flex items-center justify-between gap-4">
-            <h2 class="font-serif text-2xl tracking-tight">{site.now.title}</h2>
-            <span class="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">
-              Updated {site.now.updated}
-            </span>
+    <div class="index-columns">
+      {recent.length > 0 && (
+        <section aria-labelledby="latest-heading">
+          <div class="section-line">
+            <h2 id="latest-heading">最近的笔记</h2>
+            <a class="text-action" href={withBase("/notes/")}>
+              全部笔记 <ArrowRight class="size-4" aria-hidden="true" />
+            </a>
           </div>
-          <ul class="mt-5 space-y-4">
-            {site.now.items.map((item, index) => (
-              <li class="flex gap-3 text-sm leading-6 text-muted-foreground">
-                <span class="pt-0.5 font-mono text-[0.65rem] text-primary">
-                  0{index + 1}
-                </span>
-                <span>{item}</span>
+          <ul>
+            {recent.map((note) => (
+              <li>
+                <a class="note-row" href={withBase(`/notes/${note.id}/`)}>
+                  <div class="row-art">
+                    <NoteCoverImage cover={getNoteCover(note)} thumbnail />
+                  </div>
+                  <div>
+                    <p class="note-meta">
+                      <time datetime={note.data.date.toISOString()}>
+                        {formatDate(note.data.date)}
+                      </time>
+                      <span aria-hidden="true">·</span>
+                      {getReadingTime(note.body)} 分钟
+                    </p>
+                    <h3>{note.data.title}</h3>
+                  </div>
+                </a>
               </li>
             ))}
           </ul>
-          <div class="mt-6 border-t border-border/70 pt-4">
-            <a
-              href={withBase("/notes/")}
-              class="link-underline inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
-            >
-              所有笔记 <ArrowRight class="size-3.5" />
+        </section>
+      )}
+      {projects.length > 0 && (
+        <section aria-labelledby="projects-heading">
+          <div class="section-line">
+            <h2 id="projects-heading">项目</h2>
+            <a class="text-action" href={withBase("/projects/")}>
+              全部项目 <ArrowRight class="size-4" aria-hidden="true" />
             </a>
           </div>
-        </div>
-      </aside>
+          <div>
+            {projects.slice(0, 3).map((project) => (
+              <ProjectCard {project} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
-  </section>
-
-  <section id="notes" class="border-t border-border/70 py-16 sm:py-20">
-    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
-      <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <SectionHeading
-          index="01"
-          eyebrow="Notes"
-          title="最近写的"
-          description="还在生长的想法，允许不完整。"
-        />
-        <a
-          href={withBase("/notes/")}
-          class="link-underline inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          全部笔记 <ArrowRight class="size-4" />
+    <section id="about" class="about">
+      <div>
+        <SectionHeading title={site.about.title} />
+        <p>{site.about.description}</p>
+        <a class="text-action" href={site.author.github}>
+          在 GitHub 上看我的代码{" "}
+          <ArrowUpRight class="size-4" aria-hidden="true" />
         </a>
       </div>
-      <div class="mt-8">
-        {notes.map((note) => (
-          <NoteCard note={note} />
-        ))}
+      <div class="about-plate">
+        <SpecimenPlate />
       </div>
-    </div>
-  </section>
-
-  <section id="work" class="border-t border-border/70 py-16 sm:py-20">
-    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
-      <SectionHeading
-        index="02"
-        eyebrow="Projects"
-        title="正在构建的东西"
-        description="一些持续迭代的项目和实验。"
-      />
-      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project) => (
-          <ProjectCard project={project} />
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section id="about" class="border-t border-border/70 py-16 sm:py-20">
-    <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-16">
-      <div>
-        <SectionHeading index="03" eyebrow="About" title={site.about.title} />
-        <p class="mt-8 text-balance font-serif text-2xl leading-9 tracking-tight sm:text-3xl">
-          {site.about.lead}
-        </p>
-        {site.about.paragraphs.map((paragraph) => (
-          <p class="mt-5 text-pretty leading-7 text-muted-foreground">
-            {paragraph}
-          </p>
-        ))}
-      </div>
-
-      <div class="space-y-3">
-        {site.about.principles.map((principle, index) => (
-          <div class="rounded-xl border border-border/70 bg-card/50 p-5">
-            <div class="flex items-baseline gap-4">
-              <span class="font-mono text-xs text-primary">0{index + 1}</span>
-              <div>
-                <h3 class="font-medium">{principle.title}</h3>
-                <p class="mt-1 text-sm leading-6 text-muted-foreground">
-                  {principle.description}
-                </p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="border-t border-border/70 py-16 sm:py-20">
-    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
-      <div class="relative overflow-hidden rounded-3xl border border-border/70 bg-card/60 px-6 py-12 sm:px-10 sm:py-14">
-        <div
-          class="absolute -right-24 -top-24 size-64 rounded-full bg-primary/10 blur-3xl"
-          aria-hidden="true"
-        ></div>
-        <p class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
-          Next
-        </p>
-        <h2 class="mt-4 max-w-xl font-serif text-3xl tracking-tight sm:text-4xl">
-          这个花园会继续长。
-        </h2>
-        <p class="mt-4 max-w-lg leading-7 text-muted-foreground">
-          订阅 RSS，或者去 GitHub 看看代码。
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <Button href={withBase("/rss.xml")} variant="outline" size="lg">
-            <Rss class="size-4" /> RSS
-          </Button>
-          <Button href={site.author.github} external size="lg">
-            <GitHubIcon class="size-4" /> GitHub
-          </Button>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
+<style>
+  .journal {
+    padding-top: clamp(1.15rem, 3vw, 2.3rem);
+  }
+  .cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    overflow: hidden;
+    color: var(--cover-ink);
+    background: var(--cover-paper);
+    border-radius: calc(var(--radius) * 2.3);
+  }
+  .cover-copy {
+    align-self: center;
+    container-type: inline-size;
+    padding: clamp(2rem, 3.8vw, 3.5rem);
+  }
+  .feature-art {
+    position: relative;
+    min-height: clamp(20rem, 31vw, 26rem);
+  }
+  .feature-art :global(img) {
+    position: absolute;
+    inset: 0;
+    object-position: center 34%;
+  }
+  .cover-byline,
+  .note-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .cover-byline,
+  .cover-deck {
+    color: var(--cover-secondary);
+  }
+  .cover-byline span:first-child {
+    color: var(--cover-ink);
+    font-weight: 600;
+  }
+  .cover-copy h1 {
+    font: 550 clamp(2rem, 13cqi, 3.6rem)/1.08 var(--font-serif);
+    letter-spacing: -0.052em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    margin: 1.2rem 0;
+  }
+  .cover-deck {
+    max-width: 28em;
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+  .cover-link {
+    display: inline-flex;
+    gap: 0.7rem;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 1.7rem;
+    padding: 0 1.25rem;
+    border-radius: 2rem;
+    background: var(--cover-ink);
+    color: var(--cover-paper);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .cover-link:hover {
+    background: var(--cover-secondary);
+  }
+  .cover-link:focus-visible {
+    outline-color: var(--cover-ink);
+  }
+  .index-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(3rem, 7vw, 6rem);
+    margin: clamp(2.2rem, 5vw, 4rem) 0;
+  }
+  .section-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-line h2 {
+    font: 650 clamp(1.5rem, 2.4vw, 2.15rem)/1.25 var(--font-serif);
+    letter-spacing: -0.035em;
+  }
+  .note-row {
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .row-art {
+    aspect-ratio: 1.5;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  .note-meta {
+    color: var(--muted-foreground);
+  }
+  .note-row h3 {
+    font: 550 clamp(1.18rem, 1.8vw, 1.52rem)/1.45 var(--font-serif);
+    margin-top: 0.34rem;
+  }
+  .note-row:hover h3 {
+    color: var(--primary);
+  }
+  .about {
+    border-top: 1px solid var(--border);
+    padding: 2rem 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 7vw, 6rem);
+  }
+  .about-plate {
+    padding: 1rem;
+    background: var(--cover-paper);
+    border-radius: var(--radius-xl);
+  }
+  .about p {
+    margin-top: 1rem;
+    max-width: 36em;
+    color: var(--muted-foreground);
+    line-height: 1.85;
+  }
+  .about .text-action {
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 47.99rem) {
+    .cover,
+    .index-columns,
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cover {
+      border-radius: calc(var(--radius) * 1.7);
+    }
+    .cover-copy {
+      padding: clamp(1.35rem, 5vw, 2.1rem);
+    }
+    .feature-art {
+      min-height: 0;
+      aspect-ratio: 1.95;
+    }
+    .cover-copy h1 {
+      font-size: clamp(1.9rem, 8.7vw, 3.4rem);
+    }
+    .cover-link {
+      margin-top: 1rem;
+    }
+    .index-columns {
+      gap: 2.5rem;
+    }
+    .about {
+      gap: 1.25rem;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .note-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+  }
+</style>

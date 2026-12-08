@@ -1,0 +1,297 @@
+---
+import { Maximize2, Minus, Plus, X } from "@lucide/astro";
+import { withBase } from "@/utils/url";
+
+const specimens = [
+  {
+    id: "fern",
+    label: "蕨",
+    latin: "Dryopteris",
+    alt: "三支蕨叶从卷曲的嫩芽旁舒展，叶片上刻着细密的纹路",
+  },
+  {
+    id: "ginkgo",
+    label: "银杏",
+    latin: "Ginkgo biloba",
+    alt: "银杏枝上的扇形叶片沿细枝展开，可见放射状叶脉",
+  },
+];
+---
+
+<fieldset class="specimen">
+  <legend class="sr-only">切换植物图版</legend>
+  {specimens.map((plant, i) => (
+    <Fragment>
+      <input
+        class="plate-choice sr-only"
+        type="radio"
+        name="specimen"
+        id={`plate-${plant.id}`}
+        checked={i === 0}
+        aria-label={`图版 ${i + 1} · ${plant.label}`}
+      />
+      <figure class="plate">
+        <div class="plate-field">
+          <img
+            src={withBase(`/plates/${plant.id}.webp`)}
+            alt={plant.alt}
+            width="1080"
+            height="720"
+            loading="lazy"
+          />
+          <button
+            type="button"
+            class="enlarge"
+            data-open-plate
+            hidden
+            aria-haspopup="dialog"
+            aria-label={`放大${plant.label}图版`}
+            title="放大图版"
+          >
+            <Maximize2 aria-hidden="true" class="size-4" />
+          </button>
+        </div>
+        <figcaption class="sr-only">
+          <i>{plant.latin}</i>
+          <span> / {plant.label}</span>
+        </figcaption>
+      </figure>
+    </Fragment>
+  ))}
+  <div class="plate-select">
+    {specimens.map((plant) => (
+      <label for={`plate-${plant.id}`} title={plant.label}>
+        {plant.label}
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+<dialog id="plate-viewer" aria-labelledby="plate-caption">
+  <div class="viewer-toolbar">
+    <h2 id="plate-caption" class="font-serif text-xl">
+      植物图版
+    </h2>
+    <div class="flex items-center gap-2">
+      <button
+        data-zoom
+        type="button"
+        aria-label="查看原寸"
+        title="查看原寸"
+        aria-pressed="false"
+      >
+        <Plus class="size-4" aria-hidden="true" />
+        <Minus class="size-4" aria-hidden="true" />
+      </button>
+      <form method="dialog">
+        <button type="submit" aria-label="关闭图版" title="关闭图版">
+          <X class="size-4" aria-hidden="true" />
+        </button>
+      </form>
+    </div>
+  </div>
+  <section class="viewer-image" aria-label="图版细节">
+    <img alt="" width="1080" height="720" />
+  </section>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>("#plate-viewer");
+  const zoom = viewer?.querySelector<HTMLButtonElement>("[data-zoom]");
+  const detail = viewer?.querySelector("img");
+  const caption = viewer?.querySelector("h2");
+  function setZoom(active: boolean) {
+    viewer?.classList.toggle("original-size", active);
+    zoom?.setAttribute("aria-pressed", String(active));
+  }
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-open-plate]")
+    .forEach((button) => {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const figure = button.closest("figure");
+        const source = figure?.querySelector("img");
+        if (!viewer || !source || !detail || !caption) return;
+        detail.src = source.currentSrc;
+        detail.alt = source.alt;
+        caption.textContent =
+          figure?.querySelector("figcaption")?.textContent?.trim() ?? "";
+        setZoom(false);
+        viewer.showModal();
+      });
+    });
+  zoom?.addEventListener("click", () =>
+    setZoom(zoom.getAttribute("aria-pressed") !== "true"),
+  );
+  viewer?.addEventListener("click", (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+</script>
+
+<style>
+  .enlarge {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    right: 0;
+    cursor: zoom-in;
+    color: var(--cover-ink);
+    background: var(--cover-paper);
+    border: 1px solid color-mix(in srgb, var(--cover-ink) 38%, transparent);
+  }
+  .enlarge:not([hidden]) {
+    display: grid;
+  }
+  .enlarge:hover {
+    border-color: var(--cover-ink);
+  }
+  dialog {
+    margin: auto;
+    width: min(90vw, 60rem);
+    max-height: 92dvh;
+    border-radius: var(--radius-xl);
+    padding: 0;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    box-shadow: 0 2rem 6rem
+      color-mix(in srgb, var(--foreground) 22%, transparent);
+  }
+  dialog::backdrop {
+    background: rgb(13 21 15 / 0.76);
+  }
+  .viewer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .viewer-toolbar button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .viewer-toolbar button:hover {
+    background: var(--muted);
+  }
+  [data-zoom][aria-pressed="false"] :global(svg:last-child),
+  [data-zoom][aria-pressed="true"] :global(svg:first-child) {
+    display: none;
+  }
+  .viewer-image {
+    overflow: auto;
+    height: min(65vw, 73dvh);
+    background: var(--background);
+  }
+  .viewer-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: brightness(1.025);
+  }
+
+  .specimen {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    max-width: 33rem;
+    margin: 0;
+    justify-self: end;
+    align-self: center;
+    padding: 0;
+    border: 0;
+    color: var(--cover-ink);
+  }
+  .plate {
+    display: none;
+  }
+  input:checked + .plate {
+    display: block;
+  }
+  .plate-field {
+    position: relative;
+    aspect-ratio: 1.5;
+    isolation: isolate;
+    background: var(--cover-paper);
+  }
+  .plate-field img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(1.04) grayscale(1) invert(1) sepia(0.5);
+    mix-blend-mode: screen;
+  }
+  .original-size .viewer-image img {
+    width: max(1080px, 100%);
+    height: auto;
+    max-width: none;
+  }
+  :global(.dark) .viewer-image img {
+    filter: brightness(1.025) invert(1) sepia(0.7);
+    mix-blend-mode: screen;
+  }
+  .plate-select {
+    display: flex;
+    width: fit-content;
+    margin: 0.75rem auto 0;
+    padding: 2px;
+    gap: 2px;
+    border: 1px solid color-mix(in srgb, var(--cover-ink) 35%, transparent);
+    border-radius: 2rem;
+  }
+  label {
+    display: grid;
+    place-items: center;
+    min-width: 3.6rem;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .specimen:has(#plate-fern:checked) label[for="plate-fern"],
+  .specimen:has(#plate-ginkgo:checked) label[for="plate-ginkgo"] {
+    background: var(--cover-ink);
+    color: var(--cover-paper);
+    font-weight: 600;
+  }
+  .specimen:has(.plate-choice:focus-visible) .plate-select,
+  .enlarge:focus-visible {
+    outline: 2px solid var(--cover-ink);
+    outline-offset: 3px;
+  }
+  @media (max-width: 47.99rem) {
+    .specimen {
+      max-width: 26rem;
+      justify-self: center;
+    }
+    .plate-field {
+      aspect-ratio: 2.25;
+    }
+    .plate-select {
+      margin-top: 0.3rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .plate-field img,
+    .viewer-image img,
+    :global(.dark) .viewer-image img {
+      filter: none;
+      mix-blend-mode: normal;
+    }
+    .specimen:has(#plate-fern:checked) label[for="plate-fern"],
+    .specimen:has(#plate-ginkgo:checked) label[for="plate-ginkgo"] {
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+</style>

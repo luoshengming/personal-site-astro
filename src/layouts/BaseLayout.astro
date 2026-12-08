@@ -1,32 +1,17 @@
 ---
 import { Font } from "astro:assets";
 import { pwaInfo } from "virtual:pwa-info";
+import type { ComponentProps } from "astro/types";
 import SEO from "@/components/SEO.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import "@/styles/global.css";
 
-type Props = {
-  title?: string;
-  description?: string;
-  image?: string;
-  type?: "website" | "article";
-  publishedTime?: Date;
-  tags?: string[];
-  noindex?: boolean;
+type Props = ComponentProps<typeof SEO> & {
   pagefindIgnore?: boolean;
 };
 
-const {
-  title,
-  description,
-  image,
-  type = "website",
-  publishedTime,
-  tags,
-  noindex,
-  pagefindIgnore = false,
-} = Astro.props;
+const { pagefindIgnore = false, ...seo } = Astro.props;
 const manifest = pwaInfo?.webManifest;
 const registerSW = pwaInfo?.registerSW;
 ---
@@ -35,35 +20,31 @@ const registerSW = pwaInfo?.registerSW;
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="strict-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SEO
-      title={title}
-      description={description}
-      image={image}
-      type={type}
-      publishedTime={publishedTime}
-      tags={tags}
-      noindex={noindex}
-    />
-    <Font cssVariable="--font-geist" preload />
+    <SEO {...seo} />
+    <Font cssVariable="--font-geist" />
     <Font cssVariable="--font-newsreader" preload />
     <Font cssVariable="--font-geist-mono" />
     {manifest ? <Fragment set:html={manifest.linkTag} /> : null}
     <script is:inline>
       (() => {
         document.documentElement.classList.add("js");
+        let stored = null;
         try {
-          const stored = localStorage.getItem("theme");
-          const dark = stored
-            ? stored === "dark"
-            : window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.classList.toggle("dark", dark);
-          document.documentElement.style.colorScheme = dark ? "dark" : "light";
-          document.documentElement.dataset.theme = dark ? "dark" : "light";
-          document.documentElement.dataset.pfTheme = dark ? "dark" : "light";
+          stored = localStorage.getItem("theme");
         } catch {
-          // Theme preference is optional; the default CSS handles the rest.
+          /* Storage is optional. */
         }
+
+        const dark = stored
+          ? stored === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        const browserTheme = document.getElementById("browser-theme");
+        browserTheme.content = browserTheme.dataset[dark ? "dark" : "light"];
       })();
     </script>
   </head>
@@ -74,8 +55,6 @@ const registerSW = pwaInfo?.registerSW;
     >
       跳到主要内容
     </a>
-
-    <div class="site-background" aria-hidden="true"></div>
 
     <SiteHeader />
     <main

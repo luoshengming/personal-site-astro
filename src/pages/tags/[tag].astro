@@ -1,5 +1,7 @@
 ---
+import { ArrowRight, ChevronLeft } from "@lucide/astro";
 import NoteCard from "@/components/NoteCard.astro";
+import NoteCoverImage from "@/components/NoteCoverImage.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
 import Tag from "@/components/ui/Tag.astro";
@@ -9,82 +11,238 @@ import {
   getPublishedNotes,
   getPublishedProjects,
 } from "@/utils/content";
+import { formatDate } from "@/utils/date";
+import { getNoteCover } from "@/utils/note-cover";
+import { topicDirectory, withBase } from "@/utils/url";
 
 export async function getStaticPaths() {
-  const notes = await getPublishedNotes();
-  const projects = await getPublishedProjects();
-  const tags = collectTags(notes, projects);
-
-  return tags.map((tag) => ({
-    params: { tag: tag.name },
-    props: { tag: tag.name },
+  const [notes, projects] = await Promise.all([
+    getPublishedNotes(),
+    getPublishedProjects(),
+  ]);
+  return collectTags(notes, projects).map(({ name }) => ({
+    params: { tag: name },
+    props: {
+      notes: notes.filter((note) => note.data.tags.includes(name)),
+      projects: projects.filter((project) => project.data.tags.includes(name)),
+    },
   }));
 }
-
-const { tag } = Astro.props as { tag: string };
-const notes = (await getPublishedNotes()).filter((note) =>
-  note.data.tags.includes(tag),
-);
-const projects = (await getPublishedProjects()).filter((project) =>
-  project.data.tags.includes(tag),
-);
+const { tag } = Astro.params;
+const { notes, projects } = Astro.props;
+const [leadNote, ...moreNotes] = notes;
+const lead = leadNote ?? projects[0];
+const listedProjects = leadNote ? projects : projects.slice(1);
+const count = [
+  notes.length && `${notes.length} 篇笔记`,
+  projects.length && `${projects.length} 个项目`,
+]
+  .filter(Boolean)
+  .join(" · ");
+const related = collectTags(notes, projects)
+  .filter(({ name }) => name !== tag)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 4);
 ---
 
 <BaseLayout
-  title={`标签：${tag}`}
-  description={`与 ${tag} 相关的笔记和项目。`}
+  schemaType="CollectionPage"
+  title={`${tag} · 主题`}
+  description={`数字花园中与${tag}相关的${count}。`}
+  cover={leadNote && getNoteCover(leadNote)}
   pagefindIgnore
 >
-  <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
-    <a
-      href="/tags/"
-      class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-    >
-      所有标签
+  <div class="mx-auto w-full max-w-6xl px-5 pb-16 pt-6 sm:px-8 sm:pt-9">
+    <a href={withBase(topicDirectory)} class="text-action">
+      <ChevronLeft class="size-4" aria-hidden="true" /> 全部主题
     </a>
-
-    <div class="mt-6">
-      <SectionHeading
-        as="h1"
-        index="Tag"
-        eyebrow="Topic"
-        title={`#${tag}`}
-        description={`${notes.length} 篇笔记${projects.length ? ` · ${projects.length} 个项目` : ""}`}
-      />
-    </div>
-
-    {notes.length > 0 && (
-      <div class="mt-10">
-        <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
-          Notes
-        </h2>
-        <div class="mt-2">
-          {notes.map((note) => (
-            <NoteCard note={note} />
-          ))}
+    <header class="topic-heading">
+      <SectionHeading as="h1" title={tag} />
+      <p>{count}</p>
+    </header>
+    <article class:list={["topic-lead", { "with-cover": !!leadNote }]}>
+      {leadNote && (
+        <div class="lead-art">
+          <NoteCoverImage cover={getNoteCover(leadNote)} />
         </div>
+      )}
+      <div class="lead-copy">
+        <p class="lead-meta">
+          {leadNote ? "最新笔记" : "项目"} <span aria-hidden="true">·</span>{" "}
+          {leadNote ? (
+            <time datetime={leadNote.data.date.toISOString()}>
+              {formatDate(leadNote.data.date)}
+            </time>
+          ) : (
+            projects[0].data.status
+          )}
+        </p>
+        <h2>{lead.data.title}</h2>
+        <p class="lead-desc">{lead.data.description}</p>
+        <a
+          class="lead-open"
+          href={withBase(`/${leadNote ? "notes" : "projects"}/${lead.id}/`)}
+          aria-label={`${leadNote ? "阅读笔记" : "查看项目"}：${lead.data.title}`}
+        >
+          {leadNote ? "阅读笔记" : "查看项目"}
+          <ArrowRight class="size-4" aria-hidden="true" />
+        </a>
       </div>
-    )}
-
-    {projects.length > 0 && (
-      <div class="mt-10">
-        <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
-          Projects
-        </h2>
-        <div class="mt-4 grid gap-4 md:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard project={project} />
+    </article>
+    <div class="max-w-4xl">
+      {moreNotes.length > 0 && (
+        <section class="topic-section">
+          <h2>更多笔记</h2>
+          {moreNotes.map((note) => (
+            <NoteCard {note} />
           ))}
-        </div>
-      </div>
-    )}
-
-    {notes.length === 0 && projects.length === 0 && (
-      <p class="mt-10 text-muted-foreground">这个标签下还没有内容。</p>
-    )}
-
-    <div class="mt-12 border-t border-border/70 pt-6">
-      <Tag tag={tag} />
+        </section>
+      )}
+      {listedProjects.length > 0 && (
+        <section class="topic-section">
+          <h2>{leadNote ? "相关项目" : "更多项目"}</h2>
+          {listedProjects.map((project) => (
+            <ProjectCard {project} />
+          ))}
+        </section>
+      )}
+      {related.length > 0 && (
+        <nav class="related-topics" aria-label="相关主题">
+          <span>相关主题</span>
+          {related.map(({ name }) => (
+            <Tag tag={name} />
+          ))}
+        </nav>
+      )}
     </div>
-  </section>
+  </div>
 </BaseLayout>
+<style>
+  .topic-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-block: clamp(1rem, 2.5vw, 2rem) 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  .topic-heading p,
+  .lead-meta,
+  .lead-desc,
+  .related-topics > span {
+    color: var(--muted-foreground);
+  }
+  .topic-heading p,
+  .lead-meta {
+    font-size: 0.875rem;
+  }
+  .topic-lead {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+  }
+  .topic-lead.with-cover {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  }
+  .lead-art {
+    position: relative;
+    min-height: 14rem;
+  }
+  .lead-art :global(img) {
+    position: absolute;
+    inset: 0;
+  }
+  .lead-copy {
+    align-self: center;
+    padding: clamp(1.3rem, 4vw, 3.2rem);
+  }
+  .lead-meta,
+  .lead-open,
+  .related-topics {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .lead-copy h2 {
+    margin-top: 0.8rem;
+    font: 600 clamp(1.6rem, 3.6vw, 2.8rem) / 1.22 var(--font-serif);
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+  .lead-desc {
+    margin-top: 0.8rem;
+    max-width: 46ch;
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+  .lead-open {
+    width: fit-content;
+    margin-top: 1.3rem;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .lead-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .topic-lead:has(.lead-open:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .topic-section {
+    margin-top: 2.5rem;
+  }
+  .topic-section > h2 {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    font: 600 1.4rem/1.3 var(--font-serif);
+  }
+  .related-topics {
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+  .topic-lead:hover h2,
+  .lead-open {
+    color: var(--primary);
+  }
+  .related-topics > span {
+    margin-inline-end: 0.4rem;
+    font-size: 0.875rem;
+  }
+  @media (min-width: 40rem) {
+    .topic-lead:not(.with-cover) .lead-copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: "meta description" "title action";
+      column-gap: 2rem;
+    }
+    .topic-lead:not(.with-cover) .lead-meta {
+      grid-area: meta;
+    }
+    .topic-lead:not(.with-cover) h2 {
+      grid-area: title;
+    }
+    .topic-lead:not(.with-cover) .lead-desc {
+      grid-area: description;
+      margin-top: 0;
+    }
+    .topic-lead:not(.with-cover) .lead-open {
+      grid-area: action;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .topic-lead.with-cover {
+      grid-template-columns: 1fr;
+    }
+    .lead-art {
+      min-height: 0;
+      aspect-ratio: 2.5;
+    }
+  }
+</style>

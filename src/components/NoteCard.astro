@@ -1,7 +1,8 @@
 ---
-import { ArrowUpRight } from "@lucide/astro";
+import NoteCoverImage from "@/components/NoteCoverImage.astro";
 import type { Note } from "@/utils/content";
 import { formatDate } from "@/utils/date";
+import { getNoteCover } from "@/utils/note-cover";
 import { getReadingTime } from "@/utils/reading-time";
 import { withBase } from "@/utils/url";
 
@@ -15,17 +16,20 @@ const readingTime = getReadingTime(note.body);
 
 <a
   href={withBase(`/notes/${note.id}/`)}
-  class="group grid gap-4 border-b border-border/70 py-6 transition-colors hover:border-primary/40 sm:grid-cols-[7rem_1fr_auto] sm:items-start"
+  class="group grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 border-b border-border/70 py-5 transition-colors hover:border-primary/40 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
 >
-  <time
-    datetime={note.data.date.toISOString()}
-    class="font-mono text-xs text-muted-foreground"
-  >
-    {formatDate(note.data.date)}
-  </time>
-
+  <div class="aspect-[1.5] overflow-hidden rounded-lg">
+    <NoteCoverImage cover={getNoteCover(note)} thumbnail />
+  </div>
   <div>
-    <h3 class="font-serif text-xl tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
+    <time
+      datetime={note.data.date.toISOString()}
+      class="font-mono text-xs text-muted-foreground"
+    >
+      {formatDate(note.data.date)}
+    </time>
+
+    <h3 class="mt-1 font-serif text-xl tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
       {note.data.title}
     </h3>
     <p class="mt-2 text-sm leading-6 text-muted-foreground">
@@ -38,6 +42,4 @@ const readingTime = getReadingTime(note.body);
       ))}
     </div>
   </div>
-
-  <ArrowUpRight class="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 </a>

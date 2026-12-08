@@ -8,3 +8,7 @@ const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
 export function formatDate(date: Date): string {
   return dateFormatter.format(date).replaceAll("/", ".");
 }
+
+export function archiveYear(date: Date): string {
+  return formatDate(date).split(".")[0];
+}
