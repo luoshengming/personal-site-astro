@@ -111,9 +111,8 @@ description: "一句话摘要"
 date: 2026-11-27
 tags: ["Astro"]
 status: "持续迭代"
-href: "https://example.com" # 可选
+href: "https://example.com" # 可选，外部 URL 或 / 开头的站内路径
 repo: "https://github.com/..." # 可选
-featured: true
 order: 0
 draft: false
 ---
@@ -152,7 +151,7 @@ draft: false
 当前 DNS 状态：
 
 - `@` 已指向 GitHub Pages，`https://luoshengming.cn/` 正常。
-- `www` 目前仍是 A 记录，访问会 404。需要在百度云解析把 `www` 改成 CNAME → `luoshengming.github.io`（不要带仓库路径）；改完后 GitHub Pages 会自动把 `www` 301 到 apex。
+- `www` 使用 CNAME → `luoshengming.github.io`；GitHub Pages 自动把 `www` 301 到 apex。
 
 顶级域名（apex）当前/推荐记录：
 

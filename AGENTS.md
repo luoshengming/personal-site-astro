@@ -45,7 +45,7 @@ pnpm build
 - Pages must be fully prerendered at build time. Dynamic routes use `getStaticPaths`.
 - Do not introduce framework runtimes such as React, Vue, or Svelte by default. Prefer HTML + CSS for interaction; when state is genuinely needed, write the smallest possible native script.
 - Use `<details>` for the mobile menu; do not replace it with a menu that requires JS to open.
-- Use CSS `animation-timeline: view()` for scroll-reveal effects, preserving the fallback that content is immediately visible when unsupported.
+- Use CSS for decorative motion, preserving immediate content visibility when scripting or animation is unavailable.
 - The theme-toggle script must run synchronously in `<head>`, avoid FOUC, respect system preferences, persist to localStorage, and support environments without localStorage.
 - Never write code where a JS loading failure blanks the body. Any style that hides content must have a CSS/no-JS fallback.
 - Asset URLs under `public/` do not automatically receive `basePath`; use `withBase()` when referencing them.
@@ -85,7 +85,7 @@ pnpm build
 
 - Light-first paper style, with a fully functional dark mode. Use only tokens from `global.css`; never hardcode hexadecimal colors in components.
 - Headings use `font-serif` (Newsreader with Chinese Song-style fallbacks), body text uses `font-sans` (Geist with Chinese system fonts), and metadata uses `font-mono`.
-- Page containers use `max-w-6xl`; constrain prose to `max-w-3xl` to avoid overly long lines.
+- Page containers use `max-w-6xl`; constrain regular prose to `max-w-3xl`. Wide reading pages with a right TOC may use the documented magazine-style column up to about `max-w-4xl`, collapsing to one column on narrow screens.
 - Cards, tags, and buttons use existing components or the same radius/border/shadow tokens.
 - Prefer CSS for new visual elements; do not introduce an animation library.
 
@@ -98,7 +98,7 @@ pnpm build
 
 ## Deployment
 
-- Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys to GitHub Pages.
+- In the public snapshot repository, pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys to GitHub Pages. The private `apps/sites` workspace only checks/builds through `sites.yml`; publish through the snapshot CLI.
 - `actions/configure-pages` supplies `origin` / `base_path`, injected into the build through `SITE_URL` / `BASE_PATH`.
 - The custom domain is configured at `https://luoshengming.cn/`, with HTTPS enforced.
 - `public/CNAME` is fixed to `luoshengming.cn`; do not delete it. The preview URL `https://luoshengming.github.io/personal-site-astro/` redirects to the custom domain.
@@ -108,6 +108,8 @@ pnpm build
 ## Synchronization with the `.com` site
 
 - The two sites are separate repositories and domains and do not share a runtime.
-- Keep copy and content structure aligned where practical; technology-stack descriptions may differ.
-- When adding a general content field, implement it here first, then synchronize it to the `.com` site's `site.ts`.
+- Keep routes, copy, content structure, visual assets, SEO semantics, responsive layout and interactions aligned; only domain, deployment and stack-necessary implementation may differ.
+- Synchronization is bidirectional: review `.com` for stronger content, interactions or design ideas, adopt suitable improvements here first, then implement the shared baseline in `.com`.
+- When adding a general content field, implement it here first, then synchronize it to the `.com` site's content schema and site data.
 - Do not copy `.cn` Astro components directly into `.com`; the stacks differ, and each side should retain its own idioms.
+- The full mirror contract and acceptance checklist live in `apps/sites/docs/DESIGN_LANGUAGE.md`.

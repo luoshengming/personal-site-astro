@@ -95,6 +95,11 @@ const jsonLd = {
     mainEntityOfPage: canonical,
     image: imageUrl,
     keywords: tags.join(", "),
+    publisher: {
+      "@type": "Person",
+      name: site.author.name,
+      url: absoluteUrl("/#about", origin),
+    },
   }),
 };
 
@@ -137,7 +142,7 @@ const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 )}
 
 <meta property="og:type" content={type} />
-<meta property="og:locale" content="zh_CN" />
+<meta property="og:locale" content={site.locale.replaceAll("-", "_")} />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />

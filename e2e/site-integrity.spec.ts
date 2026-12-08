@@ -113,6 +113,57 @@ test.beforeAll(() => {
   expect(pages.has(root.href), "built home page").toBe(true);
 });
 
+test("responsive image sources, manifest icons and og:url resolve across the build", () => {
+  const broken = new Set<string>();
+  let manifests = 0;
+  for (const [source, doc] of pages) {
+    const base = new URL(
+      doc.querySelector("base[href]")?.getAttribute("href") ?? "",
+      source,
+    );
+    for (const element of doc.querySelectorAll("img[srcset], source[srcset]")) {
+      for (const candidate of (element.getAttribute("srcset") ?? "")
+        .split(",")
+        .map((entry) => entry.trim().split(/\s+/)[0])
+        .filter(Boolean)) {
+        if (!resolves(candidate, base, true))
+          broken.add(`${source} → ${candidate}`);
+      }
+    }
+    for (const href of attributes(doc, 'link[rel~="manifest"]', "href")) {
+      const url = new URL(href, base).href;
+      const file = files.get(url);
+      expect(file, `${source} manifest`).toBeTruthy();
+      if (!file) continue;
+      manifests += 1;
+      const manifest = JSON.parse(readFileSync(file, "utf8"));
+      expect(manifest.lang, url).toBe(site.locale);
+      expect(manifest.icons?.length, url).toBeGreaterThan(0);
+      for (const icon of manifest.icons ?? []) {
+        if (!resolves(icon.src, new URL(url), true))
+          broken.add(`${url} → ${icon.src}`);
+      }
+    }
+  }
+  expect(manifests).toBeGreaterThan(0);
+  expect([...broken]).toEqual([]);
+});
+
+test("keeps og:url aligned with each page URL and marks the site locale", () => {
+  const ogLocale = site.locale.replaceAll("-", "_");
+  for (const [url, doc] of pages) {
+    if (url === legacyTopics) continue;
+    expect(doc.documentElement.getAttribute("lang"), url).toBe(site.locale);
+    expect(
+      attributes(doc, 'meta[property="og:locale"]', "content"),
+      url,
+    ).toEqual([ogLocale]);
+    expect(attributes(doc, 'meta[property="og:url"]', "content"), url).toEqual([
+      url,
+    ]);
+  }
+});
+
 test("internal links, section fragments and local assets resolve across the build", () => {
   const broken = new Set<string>();
   for (const [source, doc] of pages) {
@@ -160,12 +211,27 @@ test("each page has a main heading, sharing metadata and the intended indexing p
       expect(attributes(doc, 'link[rel~="canonical"]', "href")).toEqual([
         target.href,
       ]);
-      expect(attributes(doc, 'meta[name="robots"]', "content")).toContain(
-        "noindex",
+      expect(
+        attributes(doc, 'meta[name="robots"]', "content").join(","),
+      ).toContain("noindex");
+      expect(headings[0].textContent?.trim()).toBe("主题目录已迁移");
+      expect(doc.body.textContent).toContain(
+        "全部主题现在和搜索结果放在一起。",
       );
-      expect(doc.querySelector("a")?.getAttribute("href")).toBe(
-        target.pathname + target.hash,
-      );
+      expect(
+        [...doc.querySelectorAll("a[href]")].some(
+          (anchor) =>
+            anchor.getAttribute("href") === target.pathname + target.hash &&
+            anchor.textContent?.includes("前往搜索页浏览主题"),
+        ),
+      ).toBe(true);
+      const entities = [
+        ...doc.querySelectorAll('script[type="application/ld+json"]'),
+      ]
+        .flatMap((script) => JSON.parse(script.textContent))
+        .flatMap((node) => node["@graph"] ?? node)
+        .map((node) => ({ type: node["@type"], url: node.url }));
+      expect(entities).toContainEqual({ type: "CollectionPage", url: url });
       continue;
     }
     expect(headings.length, url).toBe(1);
@@ -206,6 +272,68 @@ test("each page has a main heading, sharing metadata and the intended indexing p
       .map((node) => ({ type: node["@type"], url: node.url }));
     expect.soft(entities, url).toContainEqual({ type: schemaType(url), url });
   }
+});
+
+test("keeps ids unique and heading levels sequential on every page", () => {
+  for (const [url, doc] of pages) {
+    if (url === legacyTopics) continue;
+    const ids = [...doc.querySelectorAll("[id]")].map((element) => element.id);
+    expect(new Set(ids).size, `${url} duplicate id`).toBe(ids.length);
+
+    const main = doc.querySelector("main") ?? doc.body;
+    const levels = [...main.querySelectorAll("h1, h2, h3, h4, h5, h6")].map(
+      (heading) => Number(heading.localName.slice(1)),
+    );
+    expect(levels.length, `${url} headings`).toBeGreaterThan(0);
+    expect(levels[0], `${url} first heading`).toBe(1);
+    for (let index = 1; index < levels.length; index += 1) {
+      expect(levels[index], `${url} heading ${index}`).toBeLessThanOrEqual(
+        levels[index - 1] + 1,
+      );
+    }
+  }
+});
+
+test("nests archive note titles under their year heading", () => {
+  const archive = pages.get(new URL("notes/", root).href);
+  if (!archive) throw new Error("Missing notes archive");
+  const years = [...archive.querySelectorAll("[data-archive-year]")];
+  expect(years.length).toBeGreaterThan(0);
+  for (const year of years) {
+    const headings = [...year.children].filter(
+      (child) => child.localName === "h3",
+    );
+    expect(headings.length, "year heading").toBe(1);
+    expect(headings[0].textContent?.trim()).toMatch(/^\d{4}$/);
+    expect(year.querySelectorAll("h4").length, "note titles").toBeGreaterThan(
+      0,
+    );
+    expect(year.querySelectorAll("h3").length, "stray h3").toBe(1);
+  }
+});
+
+test("publishes article structured data with an author-backed publisher", () => {
+  let articles = 0;
+  for (const [url, doc] of pages) {
+    if (!doc.querySelector('meta[property="og:type"][content="article"]'))
+      continue;
+    articles += 1;
+    const nodes = [
+      ...doc.querySelectorAll('script[type="application/ld+json"]'),
+    ]
+      .flatMap((script) => JSON.parse(script.textContent))
+      .flatMap((node) => node["@graph"] ?? node);
+    const article = nodes.find(
+      (node) => node["@type"] === "BlogPosting" || node["@type"] === "Article",
+    );
+    expect(article, url).toBeTruthy();
+    expect(article.publisher, url).toMatchObject({
+      "@type": "Person",
+      name: site.author.name,
+    });
+    expect(URL.parse(article.publisher.url)?.origin, url).toBe(root.origin);
+  }
+  expect(articles).toBeGreaterThan(0);
 });
 
 test("the topic directory and each collection reflect the published content", () => {
@@ -311,7 +439,7 @@ test("site and series subscriptions advertise feeds containing the published not
       'link[rel~="alternate"][type="application/rss+xml"]',
       "href",
     );
-    const discovery = url === legacyTopics ? [] : [globalFeed];
+    const discovery = [globalFeed];
     if (url.startsWith(seriesRoot) && url !== seriesRoot) {
       const seriesFeed = new URL("rss.xml", url).href;
       discovery.push(seriesFeed);
@@ -338,6 +466,10 @@ test("site and series subscriptions advertise feeds containing the published not
     expect(feed.querySelector("rss > channel > link")?.textContent, url).toBe(
       new URL("./", url).href,
     );
+    expect(
+      feed.querySelector("rss > channel > language")?.textContent,
+      url,
+    ).toBe(site.locale);
     let previousDate = Number.POSITIVE_INFINITY;
     const links = [...feed.querySelectorAll("rss > channel > item")].map(
       (item) => {

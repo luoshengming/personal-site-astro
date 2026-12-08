@@ -1,5 +1,32 @@
 ---
-import { topicDirectory, withBase } from "@/utils/url";
+import { ArrowRight } from "@lucide/astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { absoluteUrl, topicDirectory, withBase } from "@/utils/url";
 
-return Astro.redirect(withBase(topicDirectory), 301);
+const target = withBase(topicDirectory);
+const canonical = absoluteUrl(topicDirectory, Astro.site);
 ---
+
+<BaseLayout
+  title="主题"
+  description="数字花园的主题目录，跳转到搜索页浏览全部主题。"
+  schemaType="CollectionPage"
+  path="/tags/"
+  noindex
+>
+  <Fragment slot="head">
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={canonical} />
+  </Fragment>
+  <section class="mx-auto flex min-h-[40vh] w-full max-w-6xl flex-col items-start justify-center px-5 py-20 sm:px-8">
+    <h1 class="font-serif text-3xl font-semibold tracking-tight">
+      主题目录已迁移
+    </h1>
+    <p class="mt-3 leading-7 text-muted-foreground">
+      全部主题现在和搜索结果放在一起。
+    </p>
+    <a class="text-action mt-4" href={target}>
+      前往搜索页浏览主题 <ArrowRight aria-hidden="true" class="size-4" />
+    </a>
+  </section>
+</BaseLayout>

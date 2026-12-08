@@ -99,9 +99,20 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
       )}
     </div>
     <section id="about" class="about">
-      <div>
+      <div class="about-copy">
         <SectionHeading title={site.about.title} />
-        <p>{site.about.description}</p>
+        <p class="about-lead">{site.about.lead}</p>
+        {site.about.paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+        <ul class="about-principles">
+          {site.about.principles.map((principle) => (
+            <li>
+              <h3>{principle.title}</h3>
+              <p>{principle.description}</p>
+            </li>
+          ))}
+        </ul>
         <a class="text-action" href={site.author.github}>
           在 GitHub 上看我的代码{" "}
           <ArrowUpRight class="size-4" aria-hidden="true" />
@@ -241,14 +252,37 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
     background: var(--cover-paper);
     border-radius: var(--radius-xl);
   }
-  .about p {
+  .about-lead {
+    margin-top: 1.1rem;
+    max-width: 30em;
+    font: 500 clamp(1.15rem, 1.6vw, 1.35rem)/1.75 var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+  .about-copy > p:not(.about-lead) {
     margin-top: 1rem;
     max-width: 36em;
     color: var(--muted-foreground);
     line-height: 1.85;
   }
+  .about-principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1.25rem 1.5rem;
+    margin-top: 1.75rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+  }
+  .about .about-principles h3 {
+    font: 600 0.95rem/1.4 var(--font-sans);
+  }
+  .about .about-principles p {
+    margin-top: 0.4rem;
+    color: var(--muted-foreground);
+    font-size: 0.85rem;
+    line-height: 1.75;
+  }
   .about .text-action {
-    margin-top: 0.5rem;
+    margin-top: 1.1rem;
   }
   @media (max-width: 47.99rem) {
     .cover,

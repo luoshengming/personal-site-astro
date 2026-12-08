@@ -5,6 +5,7 @@ import type { ComponentProps } from "astro/types";
 import SEO from "@/components/SEO.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import { site } from "@/data/site";
 import "@/styles/global.css";
 
 type Props = ComponentProps<typeof SEO> & {
@@ -17,12 +18,13 @@ const registerSW = pwaInfo?.registerSW;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={site.locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="referrer" content="strict-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <SEO {...seo} />
+    <slot name="head" />
     <Font cssVariable="--font-geist" />
     <Font cssVariable="--font-newsreader" preload />
     <Font cssVariable="--font-geist-mono" />
@@ -37,14 +39,16 @@ const registerSW = pwaInfo?.registerSW;
           /* Storage is optional. */
         }
 
-        const dark = stored
+        const known = stored === "dark" || stored === "light";
+        const dark = known
           ? stored === "dark"
           : window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.classList.toggle("dark", dark);
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         const browserTheme = document.getElementById("browser-theme");
-        browserTheme.content = browserTheme.dataset[dark ? "dark" : "light"];
+        const tint = browserTheme?.dataset[dark ? "dark" : "light"];
+        if (browserTheme && tint) browserTheme.content = tint;
       })();
     </script>
   </head>

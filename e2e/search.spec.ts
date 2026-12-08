@@ -12,6 +12,22 @@ test("keeps typed terms out of search asset referrers", async ({ browser }) => {
   await context.close();
 });
 
+test("shows encoded excerpt text literally instead of leaking HTML entities", async ({
+  page,
+}) => {
+  await page.goto("/search/?q=details");
+  const results = page.getByRole("list", { name: "匹配内容" });
+  const excerpt = results
+    .locator(".hit-excerpt")
+    .filter({ hasText: "<details>" })
+    .first();
+  await expect(excerpt).toBeVisible();
+  await expect(excerpt).toContainText("<details>");
+  await expect(excerpt).not.toContainText("&lt;");
+  await expect(excerpt).not.toContainText("&gt;");
+  await expect(excerpt.locator("details, script, img")).toHaveCount(0);
+});
+
 test("indexes article text without matching the neighboring article navigation", async ({
   page,
 }) => {
@@ -137,6 +153,48 @@ test("can retry after the search module fails to load", async ({
       .getByRole("list", { name: "匹配内容" })
       .getByRole("link", { name: "最近读到的三件事" }),
   ).toBeVisible();
+});
+
+test("shows the note cover thumbnail on matching results", async ({ page }) => {
+  await page.goto("/search/?q=Astro");
+  const results = page.getByRole("list", { name: "匹配内容" });
+  const hit = results
+    .locator("li")
+    .filter({ has: page.getByRole("link", { name: /为什么给个人站/ }) });
+  const image = hit.locator(".hit-image");
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute("alt", "");
+  await expect
+    .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.getByRole("radio", { name: "专栏" }).check();
+  const seriesHit = results
+    .locator("li")
+    .filter({ has: page.getByRole("link", { name: "建站手记", exact: true }) });
+  await expect(seriesHit.locator(".hit-image")).toBeVisible();
+});
+
+test("retries a failed search index without reloading the page", async ({
+  page,
+  context,
+}) => {
+  await context.route("**/pagefind/pagefind.js", (route) => route.abort());
+  await page.goto("/search/?q=复利");
+  await expect(page.getByRole("status")).toContainText("暂时无法读取");
+  await page.evaluate(() => {
+    document.documentElement.dataset.searchPageMarker = "same-document";
+  });
+  await context.unroute("**/pagefind/pagefind.js");
+  await page.getByRole("searchbox").fill("Astro");
+  await expect(
+    page
+      .getByRole("list", { name: "匹配内容" })
+      .getByRole("link", { name: /为什么给个人站/ }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-search-page-marker",
+    "same-document",
+  );
 });
 
 test("searches previously unqueried text offline from a bookmarked results URL", async ({

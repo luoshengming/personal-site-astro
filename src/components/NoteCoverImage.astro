@@ -5,8 +5,9 @@ import type { NoteCover } from "@/utils/note-cover";
 type Props = {
   cover: NoteCover;
   thumbnail?: boolean;
+  pagefindMeta?: boolean;
 };
-const { cover, thumbnail: small = false } = Astro.props;
+const { cover, thumbnail: small = false, pagefindMeta = false } = Astro.props;
 const maxWidth = Math.min(cover.src.width, small ? 384 : 1200);
 const widths = [
   ...(small ? [96, 160, 256] : [360, 540, 768]).filter((w) => w < maxWidth),
@@ -27,5 +28,6 @@ const widths = [
   format="webp"
   loading={small ? "lazy" : "eager"}
   fetchpriority={small ? "auto" : "high"}
+  data-pagefind-meta={pagefindMeta ? "image[src]" : undefined}
   class="block size-full object-cover"
 />

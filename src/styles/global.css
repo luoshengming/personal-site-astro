@@ -23,13 +23,11 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-control-border: var(--control-border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-ring: var(--ring);
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -137,13 +135,15 @@
   content: none;
 }
 
-pre.astro-code {
+.prose .expressive-code pre {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--muted) !important;
   padding: 1rem 1.25rem;
   font-size: 0.84rem;
   line-height: 1.75;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 @media (prefers-reduced-motion: no-preference) {

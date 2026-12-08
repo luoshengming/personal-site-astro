@@ -1,22 +1,29 @@
 ---
-import { render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import { ArrowLeft, ArrowRight, BookOpen } from "@lucide/astro";
 import NoteByline from "@/components/NoteByline.astro";
 import ReaderTools from "@/components/ReaderTools.astro";
 import ReadingLayout from "@/layouts/ReadingLayout.astro";
 import {
-  getAllProjectIds,
   getNoteSeries,
   getPublishedNotes,
   getPublishedProjects,
 } from "@/utils/content";
 import { getNoteCover } from "@/utils/note-cover";
-import { assertNoteProjects } from "@/utils/project-reference";
+import {
+  assertNoteProjects,
+  projectReferenceIds,
+} from "@/utils/project-reference";
 import { getReadingTime } from "@/utils/reading-time";
 import { withBase } from "@/utils/url";
 export async function getStaticPaths() {
   const notes = await getPublishedNotes();
-  assertNoteProjects(notes, await getAllProjectIds());
+  // Draft projects are rendered in development only; a published note that
+  // references one must fail the production build instead of losing its link.
+  assertNoteProjects(
+    notes,
+    projectReferenceIds(await getCollection("projects"), import.meta.env.DEV),
+  );
   const groups = await getNoteSeries(notes);
   const projects = await getPublishedProjects();
   return notes.map((note, index) => {

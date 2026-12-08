@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4357;
+const configuredBase = process.env.BASE_PATH?.trim().replace(/^\/+|\/+$/g, "");
+const basePath = configuredBase ? `/${configuredBase}/` : "/";
+const localUrl = `http://localhost:${port}${basePath}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -9,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "html",
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL: localUrl,
     trace: "on-first-retry",
   },
   projects: [
@@ -23,6 +26,6 @@ export default defineConfig({
     // The command builds first; reusing a leftover preview would test stale output.
     reuseExistingServer: false,
     timeout: 120_000,
-    url: `http://localhost:${port}`,
+    url: localUrl,
   },
 });

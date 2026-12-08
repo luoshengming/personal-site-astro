@@ -8,9 +8,10 @@ import { withBase } from "@/utils/url";
 
 type Props = {
   note: Note;
+  headingLevel?: "h3" | "h4";
 };
 
-const { note } = Astro.props;
+const { note, headingLevel: Heading = "h3" } = Astro.props;
 const readingTime = getReadingTime(note.body);
 ---
 
@@ -29,9 +30,9 @@ const readingTime = getReadingTime(note.body);
       {formatDate(note.data.date)}
     </time>
 
-    <h3 class="mt-1 font-serif text-xl tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
+    <Heading class="mt-1 font-serif text-xl tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
       {note.data.title}
-    </h3>
+    </Heading>
     <p class="mt-2 text-sm leading-6 text-muted-foreground">
       {note.data.description}
     </p>

@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button.astro";
 import ReadingLayout from "@/layouts/ReadingLayout.astro";
 import { getPublishedProjects, type Project } from "@/utils/content";
 import { formatDate } from "@/utils/date";
+import { withBase } from "@/utils/url";
 
 export async function getStaticPaths() {
   const projects = await getPublishedProjects();
@@ -34,7 +35,7 @@ const { title, description, date, tags, status, href, repo } = project.data;
   {(href || repo) && (
     <div slot="links" class="mt-5 flex flex-wrap gap-3">
       {href && (
-        <Button href={href} external size="sm">
+        <Button href={withBase(href)} external size="sm">
           访问项目 <ArrowUpRight aria-hidden="true" class="size-4" />
         </Button>
       )}

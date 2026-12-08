@@ -9,8 +9,8 @@ import { Moon, Sun } from "@lucide/astro";
   aria-label="切换主题"
   title="切换主题"
 >
-  <Moon class="size-4 dark:hidden" />
-  <Sun class="hidden size-4 dark:block" />
+  <Moon class="size-4 dark:hidden" aria-hidden="true" />
+  <Sun class="hidden size-4 dark:block" aria-hidden="true" />
 </button>
 
 <script>
@@ -20,9 +20,10 @@ import { Moon, Sun } from "@lucide/astro";
   );
   const system = window.matchMedia("(prefers-color-scheme: dark)");
 
-  function storedTheme(): string | null {
+  function storedTheme(): "dark" | "light" | null {
     try {
-      return localStorage.getItem("theme");
+      const value = localStorage.getItem("theme");
+      return value === "dark" || value === "light" ? value : null;
     } catch {
       return null;
     }
@@ -34,7 +35,7 @@ import { Moon, Sun } from "@lucide/astro";
     root.dataset.theme = dark ? "dark" : "light";
     const browserTheme =
       document.querySelector<HTMLMetaElement>("#browser-theme");
-    const tint = browserTheme?.dataset[root.dataset.theme];
+    const tint = browserTheme?.dataset[dark ? "dark" : "light"];
     if (browserTheme && tint) browserTheme.content = tint;
 
     if (toggle) {
@@ -57,9 +58,16 @@ import { Moon, Sun } from "@lucide/astro";
   });
 
   system.addEventListener("change", (event) => {
+    // An explicit choice wins; unknown or unavailable storage follows the system.
     if (!storedTheme()) {
       applyTheme(event.matches, false);
     }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== null && event.key !== "theme") return;
+    const stored = storedTheme();
+    applyTheme(stored ? stored === "dark" : system.matches, false);
   });
 
   applyTheme(root.classList.contains("dark"), false);

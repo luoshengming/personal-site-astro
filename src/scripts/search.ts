@@ -118,18 +118,25 @@ function loadIndex(): Promise<SearchIndex> {
 }
 
 function markedText(excerpt: string): DocumentFragment {
+  // Pagefind escapes the text and only emits <mark> for highlights. Parse it inertly,
+  // keep text and marks, and never copy other elements or attributes into the page.
+  const template = document.createElement("template");
+  template.innerHTML = excerpt;
   const fragment = document.createDocumentFragment();
-  let parent: DocumentFragment | HTMLElement = fragment;
-  for (const part of excerpt.split(/(<\/?mark>)/i)) {
-    if (part === "<mark>") {
-      parent = document.createElement("mark");
-      fragment.append(parent);
-    } else if (part === "</mark>") {
-      parent = fragment;
-    } else {
-      parent.append(part);
+  const copy = (source: Node, target: Node) => {
+    for (const child of source.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        target.appendChild(document.createTextNode(child.textContent ?? ""));
+      } else if (child instanceof HTMLElement && child.tagName === "MARK") {
+        const mark = document.createElement("mark");
+        copy(child, mark);
+        target.appendChild(mark);
+      } else {
+        copy(child, target);
+      }
     }
-  }
+  };
+  copy(template.content, fragment);
   return fragment;
 }
 
@@ -185,6 +192,7 @@ async function showBatch(id: number) {
 
 function showError(id: number) {
   if (id !== generation) return;
+  index = undefined;
   status.textContent = "搜索索引暂时无法读取。可以重试，或从下方目录继续浏览。";
   retry.hidden = false;
   more.hidden = true;

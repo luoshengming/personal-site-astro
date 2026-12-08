@@ -82,9 +82,14 @@ test("follows native fragments by keyboard and tracks subsequent scrolling", asy
   await expect(page.locator("article :target")).toHaveText(deepHeading);
   await expect(link).toHaveAttribute("aria-current", "location");
   const atHeading = page.url();
-  const result = page.getByRole("heading", { name: "结果", exact: true });
+  const result = page.getByRole("heading", {
+    name: "测量结果（历史基线）",
+    exact: true,
+  });
   await result.evaluate((heading) => heading.scrollIntoView());
-  await expect(toc.locator('[aria-current="location"]')).toHaveText("结果");
+  await expect(toc.locator('[aria-current="location"]')).toHaveText(
+    "测量结果（历史基线）",
+  );
   expect(page.url()).toBe(atHeading);
 });
 
@@ -106,10 +111,14 @@ test("opens the current mobile section, closes on Escape and follows another hea
   await current.press("Escape");
   await expect(summary).toBeFocused();
   await summary.press("Enter");
-  await menu.getByRole("link", { name: "结果", exact: true }).click();
+  await menu
+    .getByRole("link", { name: "测量结果（历史基线）", exact: true })
+    .click();
   await expect(menu).not.toHaveAttribute("open");
-  await expect(page.locator("article :target")).toHaveText("结果");
-  await expect(summary).toContainText("结果");
+  await expect(page.locator("article :target")).toHaveText(
+    "测量结果（历史基线）",
+  );
+  await expect(summary).toContainText("测量结果（历史基线）");
 });
 
 test.describe("static article navigation", () => {

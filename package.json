@@ -14,7 +14,7 @@
     "knip": "knip",
     "check": "astro check",
     "typecheck": "astro check",
-    "lint": "biome check && prettier --check \"**/*.astro\" \"src/content/notes/**/*.md\"",
+    "lint": "biome check --error-on-warnings && prettier --check \"**/*.astro\" \"src/content/notes/**/*.md\"",
     "format": "biome check --write && prettier --write \"**/*.astro\" \"src/content/notes/**/*.md\""
   },
   "dependencies": {
@@ -37,6 +37,7 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@types/node": "^26.6.11",
     "@vite-pwa/astro": "^2.0.5",
+    "@vitest/coverage-v8": "5.1.2",
     "jsdom": "^31.0.1",
     "knip": "^6.53.0",
     "prettier": "^3.10.2",

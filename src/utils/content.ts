@@ -48,12 +48,6 @@ export async function getPublishedProjects(): Promise<Project[]> {
   });
 }
 
-export async function getAllProjectIds(): Promise<Set<string>> {
-  return new Set(
-    (await getCollection("projects")).map((project) => project.id),
-  );
-}
-
 export type TagSummary = {
   name: string;
   count: number;

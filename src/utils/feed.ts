@@ -1,4 +1,5 @@
 import rss from "@astrojs/rss";
+import { site } from "@/data/site";
 import type { Note } from "@/utils/content";
 import { absoluteUrl } from "@/utils/url";
 
@@ -20,6 +21,6 @@ export function noteFeed(
       link: absoluteUrl(`/notes/${note.id}/`, origin),
       categories: note.data.tags,
     })),
-    customData: "<language>zh-CN</language>",
+    customData: `<language>${site.locale}</language>`,
   });
 }

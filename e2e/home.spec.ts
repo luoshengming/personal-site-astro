@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { site } from "../src/data/site";
 
 test("can reopen a visited article with its cover offline", async ({
   context,
@@ -178,6 +179,19 @@ test.describe("mobile reading without JavaScript", () => {
   });
 });
 
+test.describe("static discovery without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("lists the complete archive without scripts", async ({ page }) => {
+    await page.goto("/notes/");
+    await expect(page.locator("[data-note-row]")).toHaveCount(4);
+    await expect(
+      page.getByRole("button", { name: "浏览全部笔记" }),
+    ).toHaveCount(0);
+    await expect(page.locator("[data-save-note]").first()).toBeHidden();
+  });
+});
+
 test("keeps the narrow mobile header and menu inside the viewport", async ({
   page,
 }) => {
@@ -217,6 +231,38 @@ test("uses the system appearance when preference storage is unavailable", async 
   await expect(tint).toHaveAttribute("content", "#fcfbf9");
 });
 
+test("falls back to the system appearance for an unknown stored theme", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("theme", "sepia"));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const toggle = page.getByRole("button", { name: "切换到浅色模式" });
+  await expect(toggle.locator('svg[aria-hidden="true"]')).toHaveCount(2);
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+    "light",
+  );
+});
+
+test("keeps open tabs on the same theme when one of them switches", async ({
+  context,
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "切换到深色模式" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  const other = await context.newPage();
+  await other.goto("/");
+  await expect(other.locator("html")).toHaveAttribute("data-theme", "dark");
+  await other.getByRole("button", { name: "切换到浅色模式" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(other.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
 test("keeps botanical engravings visible with forced system colors", async ({
   page,
 }) => {
@@ -231,4 +277,89 @@ test("keeps botanical engravings visible with forced system colors", async ({
     "filter",
     "none",
   );
+});
+
+test("keeps control borders distinguishable from the paper in both themes", async ({
+  page,
+}) => {
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("/search/?q=复利");
+    const contrast = await page.locator(".search-scopes").evaluate((field) => {
+      const parse = (value: string) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Missing canvas context");
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const luminance = (rgb: number[]) => {
+        const [r, g, b] = rgb.map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045
+            ? value / 12.92
+            : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const border = luminance(parse(getComputedStyle(field).borderTopColor));
+      const paper = luminance(parse(getComputedStyle(field).backgroundColor));
+      const [high, low] = border > paper ? [border, paper] : [paper, border];
+      return (high + 0.05) / (low + 0.05);
+    });
+    expect(contrast, scheme).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test("introduces the author and links all three sites", async ({ page }) => {
+  await page.goto("/");
+  const about = page.locator("#about");
+  await expect(
+    about.getByText("写代码，也写字。相信复利，喜欢把复杂的事情做简单。"),
+  ).toBeVisible();
+  await expect(about).toContainText("用 Astro 写，我还维护着一个 Next.js 版本");
+  await expect(about.locator(".about-principles li")).toHaveCount(3);
+  for (const principle of ["保持好奇", "持续构建", "长期主义"]) {
+    await expect(
+      about.getByRole("heading", { level: 3, name: principle }),
+    ).toBeVisible();
+  }
+
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "订阅" })).toHaveAttribute(
+    "href",
+    "/subscribe/",
+  );
+  await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    "href",
+    site.author.github,
+  );
+  await expect(
+    footer.getByRole("link", { name: "luoshengming.com", exact: true }),
+  ).toHaveAttribute("href", site.author.site);
+  await expect(
+    footer.getByRole("link", { name: /luoshengming\.com\.cn/ }),
+  ).toHaveAttribute("href", site.author.lab);
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("shortens decorative transitions but keeps them for the normal preference", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: /切换到/ });
+    const duration = () =>
+      toggle.evaluate((button) =>
+        Number.parseFloat(getComputedStyle(button).transitionDuration),
+      );
+    expect(await duration()).toBeLessThan(0.05);
+    await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(duration).toBeGreaterThan(0.05);
+  });
 });

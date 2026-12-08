@@ -70,7 +70,7 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
             <h3 class="font-mono text-xs text-muted-foreground">{year}</h3>
             {items.map((note) => (
               <div data-note-row={note.id} class="archive-row">
-                <NoteCard note={note} />
+                <NoteCard note={note} headingLevel="h4" />
                 <SaveNote id={note.id} title={note.data.title} compact />
               </div>
             ))}
@@ -143,7 +143,7 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
     display: inline-flex;
     align-items: center;
     padding: 3px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-lg);
     background: var(--muted);
   }
