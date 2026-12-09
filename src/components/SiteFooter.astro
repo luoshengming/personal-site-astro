@@ -1,44 +1,40 @@
 ---
-import { ArrowUpRight, Rss } from "@lucide/astro";
+import { Rss } from "@lucide/astro";
 import GitHubIcon from "@/components/icons/GitHubIcon.astro";
 import { site } from "@/data/site";
 import { withBase } from "@/utils/url";
+
+const sites = [
+  { label: "数字花园 .com", url: site.author.site },
+  { label: "数字花园 .cn", url: site.url },
+  { label: "Luo Lab", url: site.author.lab },
+];
 ---
 
-<footer
-  class="mx-auto mt-16 w-full max-w-6xl px-5 sm:px-8"
-  data-pagefind-ignore
->
-  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-foreground/50 py-6 text-xs text-muted-foreground">
-    <p class="font-mono">
-      © {new Date().getFullYear()} {site.name}
-    </p>
-    <nav aria-label="页脚" class="flex flex-wrap items-center gap-5">
-      <a
-        href={withBase("/subscribe/")}
-        class="inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 gap-1.5 hover:text-primary"
-      >
-        <Rss aria-hidden="true" class="size-3.5" /> 订阅
+<footer class="site-frame site-colophon" data-pagefind-ignore>
+  <div class="footer-line">
+    <div class="footer-signature">
+      <a class="footer-owner" href={withBase("/")} title="数字花园首页">
+        © {new Date().getFullYear()} {site.author.name}
+        <span class="sr-only">，返回数字花园首页</span>
       </a>
-      <a
-        href={site.author.github}
-        class="inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 gap-1.5 hover:text-primary"
-      >
-        <GitHubIcon class="size-3.5" /> GitHub
+      <a href={withBase("/subscribe/")}>
+        <Rss class="size-3.5" aria-hidden="true" />
+        订阅
       </a>
-      <a
-        href={site.author.site}
-        class="inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 gap-1 hover:text-primary"
-      >
-        luoshengming.com <ArrowUpRight class="size-3.5" aria-hidden="true" />
+      <a href={site.author.github}>
+        <GitHubIcon class="size-3.5" />
+        GitHub
       </a>
-      <a
-        href={site.author.lab}
-        class="inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 gap-1 hover:text-primary"
-      >
-        luoshengming.com.cn（Lab）
-        <ArrowUpRight class="size-3.5" aria-hidden="true" />
-      </a>
+    </div>
+    <nav class="footer-sites" aria-label="站点导航">
+      {sites.map(({ label, url }) =>
+        url === site.url ? (
+          <span aria-current="true">{label}</span>
+        ) : (
+          <a href={url}>{label}</a>
+        ),
+      )}
     </nav>
   </div>
 </footer>

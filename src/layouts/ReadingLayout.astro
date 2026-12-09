@@ -197,7 +197,7 @@ const hasToc = tocHeadings.length > 1;
   @media (max-width: 63.999rem) {
     /* Focusing the sticky summary must not scroll the document to clear it. */
     :global(html:has(.mobile-toc[data-enhanced])) {
-      --reader-masthead-height: 3.5rem;
+      --reader-masthead-height: var(--site-toolbar-height);
       scroll-padding-top: var(--reader-masthead-height);
     }
     /* Keep fragment and keyboard destinations below the openable toolbar. */
