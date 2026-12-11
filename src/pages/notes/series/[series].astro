@@ -1,12 +1,12 @@
 ---
-import { ArrowLeft, ArrowRight, Rss } from "@lucide/astro";
-import NoteCoverImage from "@/components/NoteCoverImage.astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getNoteSeries, getPublishedNotes } from "@/utils/content";
-import { getNoteCover } from "@/utils/note-cover";
-import { getReadingTime } from "@/utils/reading-time";
-import { withBase } from "@/utils/url";
+import { ArrowLeft, ArrowRight, Rss } from '@lucide/astro';
+import NoteCoverImage from '@/components/NoteCoverImage.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getNoteSeries, getPublishedNotes } from '@/utils/content';
+import { getNoteCover } from '@/utils/note-cover';
+import { getReadingTime } from '@/utils/reading-time';
+import { withBase } from '@/utils/url';
 
 export async function getStaticPaths() {
   const series = await getNoteSeries(await getPublishedNotes());
@@ -37,23 +37,14 @@ const feed = {
     data-pagefind-meta="kind:series"
     class="mx-auto w-full max-w-6xl px-5 pt-10 pb-16 sm:px-8 sm:pt-14"
   >
-    <a data-pagefind-ignore href={withBase("/notes/")} class="text-action">
+    <a data-pagefind-ignore href={withBase('/notes/')} class="text-action">
       <ArrowLeft aria-hidden="true" class="size-4" /> 所有笔记
     </a>
     <header class="mt-6 grid items-center gap-7 border-b border-border pb-8 sm:grid-cols-2 sm:gap-12">
       <div>
-        <p class="mb-4 text-sm text-muted-foreground">
-          专栏 · {group.notes.length} 篇
-        </p>
-        <SectionHeading
-          as="h1"
-          title={group.data.title}
-          description={group.data.description}
-        />
-        <div
-          data-pagefind-ignore
-          class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1"
-        >
+        <p class="mb-4 text-sm text-muted-foreground">专栏 · {group.notes.length} 篇</p>
+        <SectionHeading as="h1" title={group.data.title} description={group.data.description} />
+        <div data-pagefind-ignore class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
           <a
             class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground"
             href={withBase(`/notes/${first.id}/`)}
@@ -78,27 +69,17 @@ const feed = {
             class="group flex items-baseline gap-5 py-5 sm:gap-8"
             href={withBase(`/notes/${note.id}/`)}
           >
-            <span
-              aria-hidden="true"
-              class="font-mono text-sm text-muted-foreground"
-            >
-              {String(index + 1).padStart(2, "0")}
+            <span aria-hidden="true" class="font-mono text-sm text-muted-foreground">
+              {String(index + 1).padStart(2, '0')}
             </span>
             <div class="flex-1">
               <h3 class="font-serif text-xl group-hover:text-primary sm:text-2xl">
                 {note.data.title}
               </h3>
-              <p class="mt-2 text-sm leading-6 text-muted-foreground">
-                {note.data.description}
-              </p>
-              <p class="mt-2 text-xs text-muted-foreground">
-                {getReadingTime(note.body)} 分钟阅读
-              </p>
+              <p class="mt-2 text-sm leading-6 text-muted-foreground">{note.data.description}</p>
+              <p class="mt-2 text-xs text-muted-foreground">{getReadingTime(note.body)} 分钟阅读</p>
             </div>
-            <ArrowRight
-              aria-hidden="true"
-              class="size-4 shrink-0 text-primary"
-            />
+            <ArrowRight aria-hidden="true" class="size-4 shrink-0 text-primary" />
           </a>
         </li>
       ))}

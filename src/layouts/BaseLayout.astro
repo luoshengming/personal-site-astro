@@ -1,12 +1,12 @@
 ---
-import { Font } from "astro:assets";
-import { pwaInfo } from "virtual:pwa-info";
-import type { ComponentProps } from "astro/types";
-import SEO from "@/components/SEO.astro";
-import SiteFooter from "@/components/SiteFooter.astro";
-import SiteHeader from "@/components/SiteHeader.astro";
-import { site } from "@/data/site";
-import "@/styles/global.css";
+import { Font } from 'astro:assets';
+import { pwaInfo } from 'virtual:pwa-info';
+import type { ComponentProps } from 'astro/types';
+import SEO from '@/components/SEO.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import SiteHeader from '@/components/SiteHeader.astro';
+import { site } from '@/data/site';
+import '@/styles/global.css';
 
 type Props = ComponentProps<typeof SEO> & {
   pagefindIgnore?: boolean;
@@ -31,23 +31,23 @@ const registerSW = pwaInfo?.registerSW;
     {manifest ? <Fragment set:html={manifest.linkTag} /> : null}
     <script is:inline>
       (() => {
-        document.documentElement.classList.add("js");
+        document.documentElement.classList.add('js');
         let stored = null;
         try {
-          stored = localStorage.getItem("theme");
+          stored = localStorage.getItem('theme');
         } catch {
           /* Storage is optional. */
         }
 
-        const known = stored === "dark" || stored === "light";
+        const known = stored === 'dark' || stored === 'light';
         const dark = known
-          ? stored === "dark"
-          : window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.classList.toggle("dark", dark);
-        document.documentElement.style.colorScheme = dark ? "dark" : "light";
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
-        const browserTheme = document.getElementById("browser-theme");
-        const tint = browserTheme?.dataset[dark ? "dark" : "light"];
+          ? stored === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const browserTheme = document.getElementById('browser-theme');
+        const tint = browserTheme?.dataset[dark ? 'dark' : 'light'];
         if (browserTheme && tint) browserTheme.content = tint;
       })();
     </script>
@@ -61,16 +61,10 @@ const registerSW = pwaInfo?.registerSW;
     </a>
 
     <SiteHeader />
-    <main
-      id="main"
-      tabindex="-1"
-      data-pagefind-ignore={pagefindIgnore ? "" : undefined}
-    >
+    <main id="main" tabindex="-1" data-pagefind-ignore={pagefindIgnore ? '' : undefined}>
       <slot />
     </main>
     <SiteFooter />
-    {registerSW?.scriptTag ? (
-      <Fragment set:html={registerSW.scriptTag} />
-    ) : null}
+    {registerSW?.scriptTag ? <Fragment set:html={registerSW.scriptTag} /> : null}
   </body>
 </html>

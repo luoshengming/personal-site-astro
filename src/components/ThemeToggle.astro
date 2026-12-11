@@ -1,5 +1,5 @@
 ---
-import { Moon, Sun } from "@lucide/astro";
+import { Moon, Sun } from '@lucide/astro';
 ---
 
 <button
@@ -15,60 +15,57 @@ import { Moon, Sun } from "@lucide/astro";
 
 <script>
   const root = document.documentElement;
-  const toggle = document.querySelector<HTMLButtonElement>(
-    "[data-theme-toggle]",
-  );
-  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
 
-  function storedTheme(): "dark" | "light" | null {
+  function storedTheme(): 'dark' | 'light' | null {
     try {
-      const value = localStorage.getItem("theme");
-      return value === "dark" || value === "light" ? value : null;
+      const value = localStorage.getItem('theme');
+      return value === 'dark' || value === 'light' ? value : null;
     } catch {
       return null;
     }
   }
 
   function applyTheme(dark: boolean, persist: boolean) {
-    root.classList.toggle("dark", dark);
-    root.style.colorScheme = dark ? "dark" : "light";
-    root.dataset.theme = dark ? "dark" : "light";
-    const browserTheme =
-      document.querySelector<HTMLMetaElement>("#browser-theme");
-    const tint = browserTheme?.dataset[dark ? "dark" : "light"];
+    root.classList.toggle('dark', dark);
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    const browserTheme = document.querySelector<HTMLMetaElement>('#browser-theme');
+    const tint = browserTheme?.dataset[dark ? 'dark' : 'light'];
     if (browserTheme && tint) browserTheme.content = tint;
 
     if (toggle) {
-      const label = dark ? "切换到浅色模式" : "切换到深色模式";
-      toggle.setAttribute("aria-label", label);
-      toggle.setAttribute("title", label);
+      const label = dark ? '切换到浅色模式' : '切换到深色模式';
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
     }
 
     if (persist) {
       try {
-        localStorage.setItem("theme", dark ? "dark" : "light");
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
       } catch {
         // Storage can be unavailable in private modes; the session still works.
       }
     }
   }
 
-  toggle?.addEventListener("click", () => {
-    applyTheme(!root.classList.contains("dark"), true);
+  toggle?.addEventListener('click', () => {
+    applyTheme(!root.classList.contains('dark'), true);
   });
 
-  system.addEventListener("change", (event) => {
+  system.addEventListener('change', (event) => {
     // An explicit choice wins; unknown or unavailable storage follows the system.
     if (!storedTheme()) {
       applyTheme(event.matches, false);
     }
   });
 
-  window.addEventListener("storage", (event) => {
-    if (event.key !== null && event.key !== "theme") return;
+  window.addEventListener('storage', (event) => {
+    if (event.key !== null && event.key !== 'theme') return;
     const stored = storedTheme();
-    applyTheme(stored ? stored === "dark" : system.matches, false);
+    applyTheme(stored ? stored === 'dark' : system.matches, false);
   });
 
-  applyTheme(root.classList.contains("dark"), false);
+  applyTheme(root.classList.contains('dark'), false);
 </script>

@@ -1,7 +1,7 @@
 ---
-import { ArrowRight, Search } from "@lucide/astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { withBase } from "@/utils/url";
+import { ArrowRight, Search } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/utils/url';
 ---
 
 <BaseLayout
@@ -13,20 +13,16 @@ import { withBase } from "@/utils/url";
 >
   <section class="mx-auto flex min-h-[60vh] w-full max-w-6xl flex-col items-start justify-center px-5 py-20 sm:px-8">
     <p class="font-mono text-sm text-muted-foreground">404</p>
-    <h1 class="mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
-      找不到这页
-    </h1>
-    <p class="mt-4 leading-7 text-muted-foreground">
-      如果记得文章里的几个字，可以用它们搜索正文。
-    </p>
+    <h1 class="mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">找不到这页</h1>
+    <p class="mt-4 leading-7 text-muted-foreground">如果记得文章里的几个字，可以用它们搜索正文。</p>
     <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
       <a
-        href={withBase("/search/")}
+        href={withBase('/search/')}
         class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground"
       >
         <Search aria-hidden="true" class="size-4" /> 搜索数字花园
       </a>
-      <a href={withBase("/notes/")} class="text-action">
+      <a href={withBase('/notes/')} class="text-action">
         浏览笔记 <ArrowRight aria-hidden="true" class="size-4" />
       </a>
     </div>

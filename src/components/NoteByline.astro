@@ -1,25 +1,25 @@
 ---
-import { Clock } from "@lucide/astro";
-import { site } from "@/data/site";
-import { formatDate } from "@/utils/date";
-import { withBase } from "@/utils/url";
+import { Clock } from '@lucide/astro';
+import { site } from '@/data/site';
+import { formatDate } from '@/utils/date';
+import { withBase } from '@/utils/url';
 
 type Props = { date: Date; updated?: Date; minutes: number };
 const { date, updated, minutes } = Astro.props;
 ---
 
-<a href={withBase("/#about")} rel="author" class="text-action">
+<a href={withBase('/#about')} rel="author" class="text-action">
   {site.author.name}
 </a>
 <span>
-  发布于{" "}
+  发布于{' '}
   <time class="font-mono" datetime={date.toISOString()}>
     {formatDate(date)}
   </time>
 </span>
 {updated && (
   <span>
-    修订于{" "}
+    修订于{' '}
     <time class="font-mono" datetime={updated.toISOString()}>
       {formatDate(updated)}
     </time>

@@ -1,24 +1,24 @@
 ---
-import { Rss } from "@lucide/astro";
-import GitHubIcon from "@/components/icons/GitHubIcon.astro";
-import { site } from "@/data/site";
-import { withBase } from "@/utils/url";
+import { Rss } from '@lucide/astro';
+import GitHubIcon from '@/components/icons/GitHubIcon.astro';
+import { site } from '@/data/site';
+import { withBase } from '@/utils/url';
 
 const sites = [
-  { label: "数字花园 .com", url: site.author.site },
-  { label: "数字花园 .cn", url: site.url },
-  { label: "Luo Lab", url: site.author.lab },
+  { label: '数字花园 .com', url: site.author.site },
+  { label: '数字花园 .cn', url: site.url },
+  { label: 'Luo Lab', url: site.author.lab },
 ];
 ---
 
 <footer class="site-frame site-colophon" data-pagefind-ignore>
   <div class="footer-line">
     <div class="footer-signature">
-      <a class="footer-owner" href={withBase("/")} title="数字花园首页">
+      <a class="footer-owner" href={withBase('/')} title="数字花园首页">
         © {new Date().getFullYear()} {site.author.name}
         <span class="sr-only">，返回数字花园首页</span>
       </a>
-      <a href={withBase("/subscribe/")}>
+      <a href={withBase('/subscribe/')}>
         <Rss class="size-3.5" aria-hidden="true" />
         订阅
       </a>
@@ -29,11 +29,7 @@ const sites = [
     </div>
     <nav class="footer-sites" aria-label="站点导航">
       {sites.map(({ label, url }) =>
-        url === site.url ? (
-          <span aria-current="true">{label}</span>
-        ) : (
-          <a href={url}>{label}</a>
-        ),
+        url === site.url ? <span aria-current="true">{label}</span> : <a href={url}>{label}</a>,
       )}
     </nav>
   </div>

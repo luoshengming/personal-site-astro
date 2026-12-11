@@ -4,7 +4,7 @@
 .search-mast {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  grid-template-areas: "intro art" "field art";
+  grid-template-areas: 'intro art' 'field art';
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--cover-paper);
@@ -247,7 +247,7 @@
 @media (max-width: 39.99rem) {
   .search-mast {
     grid-template-columns: minmax(0, 1fr) 29%;
-    grid-template-areas: "intro art" "field field";
+    grid-template-areas: 'intro art' 'field field';
   }
   .search-art {
     min-height: 0;

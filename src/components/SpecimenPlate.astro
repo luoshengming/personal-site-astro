@@ -1,19 +1,19 @@
 ---
-import { Maximize2, Minus, Plus, X } from "@lucide/astro";
-import { withBase } from "@/utils/url";
+import { Maximize2, Minus, Plus, X } from '@lucide/astro';
+import { withBase } from '@/utils/url';
 
 const specimens = [
   {
-    id: "fern",
-    label: "蕨",
-    latin: "Dryopteris",
-    alt: "三支蕨叶从卷曲的嫩芽旁舒展，叶片上刻着细密的纹路",
+    id: 'fern',
+    label: '蕨',
+    latin: 'Dryopteris',
+    alt: '三支蕨叶从卷曲的嫩芽旁舒展，叶片上刻着细密的纹路',
   },
   {
-    id: "ginkgo",
-    label: "银杏",
-    latin: "Ginkgo biloba",
-    alt: "银杏枝上的扇形叶片沿细枝展开，可见放射状叶脉",
+    id: 'ginkgo',
+    label: '银杏',
+    latin: 'Ginkgo biloba',
+    alt: '银杏枝上的扇形叶片沿细枝展开，可见放射状叶脉',
   },
 ];
 ---
@@ -73,13 +73,7 @@ const specimens = [
       植物图版
     </h2>
     <div class="flex items-center gap-2">
-      <button
-        data-zoom
-        type="button"
-        aria-label="查看原寸"
-        title="查看原寸"
-        aria-pressed="false"
-      >
+      <button data-zoom type="button" aria-label="查看原寸" title="查看原寸" aria-pressed="false">
         <Plus class="size-4" aria-hidden="true" />
         <Minus class="size-4" aria-hidden="true" />
       </button>
@@ -95,34 +89,29 @@ const specimens = [
   </section>
 </dialog>
 <script>
-  const viewer = document.querySelector<HTMLDialogElement>("#plate-viewer");
-  const zoom = viewer?.querySelector<HTMLButtonElement>("[data-zoom]");
-  const detail = viewer?.querySelector("img");
-  const caption = viewer?.querySelector("h2");
+  const viewer = document.querySelector<HTMLDialogElement>('#plate-viewer');
+  const zoom = viewer?.querySelector<HTMLButtonElement>('[data-zoom]');
+  const detail = viewer?.querySelector('img');
+  const caption = viewer?.querySelector('h2');
   function setZoom(active: boolean) {
-    viewer?.classList.toggle("original-size", active);
-    zoom?.setAttribute("aria-pressed", String(active));
+    viewer?.classList.toggle('original-size', active);
+    zoom?.setAttribute('aria-pressed', String(active));
   }
-  document
-    .querySelectorAll<HTMLButtonElement>("[data-open-plate]")
-    .forEach((button) => {
-      button.hidden = false;
-      button.addEventListener("click", () => {
-        const figure = button.closest("figure");
-        const source = figure?.querySelector("img");
-        if (!viewer || !source || !detail || !caption) return;
-        detail.src = source.currentSrc;
-        detail.alt = source.alt;
-        caption.textContent =
-          figure?.querySelector("figcaption")?.textContent?.trim() ?? "";
-        setZoom(false);
-        viewer.showModal();
-      });
+  document.querySelectorAll<HTMLButtonElement>('[data-open-plate]').forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const figure = button.closest('figure');
+      const source = figure?.querySelector('img');
+      if (!viewer || !source || !detail || !caption) return;
+      detail.src = source.currentSrc;
+      detail.alt = source.alt;
+      caption.textContent = figure?.querySelector('figcaption')?.textContent?.trim() ?? '';
+      setZoom(false);
+      viewer.showModal();
     });
-  zoom?.addEventListener("click", () =>
-    setZoom(zoom.getAttribute("aria-pressed") !== "true"),
-  );
-  viewer?.addEventListener("click", (event) => {
+  });
+  zoom?.addEventListener('click', () => setZoom(zoom.getAttribute('aria-pressed') !== 'true'));
+  viewer?.addEventListener('click', (event) => {
     if (event.target === viewer) viewer.close();
   });
 </script>
@@ -157,8 +146,7 @@ const specimens = [
     color: var(--foreground);
     background: var(--background);
     border: 1px solid var(--border);
-    box-shadow: 0 2rem 6rem
-      color-mix(in srgb, var(--foreground) 22%, transparent);
+    box-shadow: 0 2rem 6rem color-mix(in srgb, var(--foreground) 22%, transparent);
   }
   dialog::backdrop {
     background: color-mix(in oklab, var(--cover-paper) 76%, transparent);
@@ -180,8 +168,8 @@ const specimens = [
   .viewer-toolbar button:hover {
     background: var(--muted);
   }
-  [data-zoom][aria-pressed="false"] :global(svg:last-child),
-  [data-zoom][aria-pressed="true"] :global(svg:first-child) {
+  [data-zoom][aria-pressed='false'] :global(svg:last-child),
+  [data-zoom][aria-pressed='true'] :global(svg:first-child) {
     display: none;
   }
   .viewer-image {
@@ -258,8 +246,8 @@ const specimens = [
     font-size: 0.82rem;
     cursor: pointer;
   }
-  .specimen:has(#plate-fern:checked) label[for="plate-fern"],
-  .specimen:has(#plate-ginkgo:checked) label[for="plate-ginkgo"] {
+  .specimen:has(#plate-fern:checked) label[for='plate-fern'],
+  .specimen:has(#plate-ginkgo:checked) label[for='plate-ginkgo'] {
     background: var(--cover-ink);
     color: var(--cover-paper);
     font-weight: 600;
@@ -288,8 +276,8 @@ const specimens = [
       filter: none;
       mix-blend-mode: normal;
     }
-    .specimen:has(#plate-fern:checked) label[for="plate-fern"],
-    .specimen:has(#plate-ginkgo:checked) label[for="plate-ginkgo"] {
+    .specimen:has(#plate-fern:checked) label[for='plate-fern'],
+    .specimen:has(#plate-ginkgo:checked) label[for='plate-ginkgo'] {
       outline: 2px solid Highlight;
       outline-offset: -3px;
     }

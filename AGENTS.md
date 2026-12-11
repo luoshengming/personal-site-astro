@@ -91,14 +91,17 @@ pnpm build
 
 ## Formatting and checks
 
-- Prettier owns `.astro` files; do not use Biome's HTML formatter (it is experimental and expression indentation is unstable).
+- Prettier owns `.astro` and the notes Markdown; do not use Biome's HTML formatter (it is experimental and expression indentation is unstable).
 - Biome's Astro rules still lint `.astro`; keep `html.experimentalFullSupportEnabled` enabled.
+- Shared style with the Vibe repo: 2 spaces, 100-column width, single quotes, semicolons, trailing commas, LF; both Biome and Prettier use these values.
+- Biome parses Markdown frontmatter; MDX is left as-is.
+- Import organizing stays Biome-local; its output differs from the root oxfmt and cannot be aligned by configuration.
 - Never commit `dist/`, `.astro/`, or `node_modules/`.
 - After upgrading dependencies, run `pnpm lint && pnpm check && pnpm build`.
 
 ## Deployment
 
-- In the public snapshot repository, pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys to GitHub Pages. The private `apps/sites` workspace only checks/builds through `sites.yml`; publish through the snapshot CLI.
+- Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys to GitHub Pages.
 - `actions/configure-pages` supplies `origin` / `base_path`, injected into the build through `SITE_URL` / `BASE_PATH`.
 - The custom domain is configured at `https://luoshengming.cn/`, with HTTPS enforced.
 - `public/CNAME` is fixed to `luoshengming.cn`; do not delete it. The preview URL `https://luoshengming.github.io/personal-site-astro/` redirects to the custom domain.
@@ -112,4 +115,3 @@ pnpm build
 - Synchronization is bidirectional: review `.com` for stronger content, interactions or design ideas, adopt suitable improvements here first, then implement the shared baseline in `.com`.
 - When adding a general content field, implement it here first, then synchronize it to the `.com` site's content schema and site data.
 - Do not copy `.cn` Astro components directly into `.com`; the stacks differ, and each side should retain its own idioms.
-- The full mirror contract and acceptance checklist live in `apps/sites/docs/DESIGN_LANGUAGE.md`.

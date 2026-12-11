@@ -1,17 +1,17 @@
 ---
-import { ArrowUpRight, Copy } from "@lucide/astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import { site } from "@/data/site";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getNoteSeries, getPublishedNotes } from "@/utils/content";
-import { absoluteUrl, withBase } from "@/utils/url";
+import { ArrowUpRight, Copy } from '@lucide/astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { site } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getNoteSeries, getPublishedNotes } from '@/utils/content';
+import { absoluteUrl, withBase } from '@/utils/url';
 
 const groups = await getNoteSeries(await getPublishedNotes());
 const feeds = [
   {
-    title: "全部笔记",
-    description: "每一篇新发表的笔记，包含所有专栏。",
-    path: "/rss.xml",
+    title: '全部笔记',
+    description: '每一篇新发表的笔记，包含所有专栏。',
+    path: '/rss.xml',
   },
   ...groups.map((group) => ({
     title: group.data.title,
@@ -45,9 +45,7 @@ const feeds = [
               打开 RSS <ArrowUpRight class="size-4" aria-hidden="true" />
             </a>
           </div>
-          <p class="mb-4 text-sm leading-6 text-muted-foreground">
-            {feed.description}
-          </p>
+          <p class="mb-4 text-sm leading-6 text-muted-foreground">{feed.description}</p>
           <div class="flex flex-wrap items-center gap-2">
             <input
               readonly
@@ -71,20 +69,20 @@ const feeds = [
   </div>
 </BaseLayout>
 <script>
-  import { element } from "@/utils/dom";
+  import { element } from '@/utils/dom';
 
-  for (const feed of document.querySelectorAll("[data-subscription]")) {
-    const button = element<HTMLButtonElement>(feed, "button");
-    const field = element<HTMLInputElement>(feed, "input");
-    const status = element(feed, "[role=status]");
-    button.addEventListener("click", async () => {
+  for (const feed of document.querySelectorAll('[data-subscription]')) {
+    const button = element<HTMLButtonElement>(feed, 'button');
+    const field = element<HTMLInputElement>(feed, 'input');
+    const status = element(feed, '[role=status]');
+    button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(field.value);
-        status.textContent = "订阅地址已复制。";
+        status.textContent = '订阅地址已复制。';
       } catch {
         field.focus();
         field.select();
-        status.textContent = "地址已选中，可以手动复制。";
+        status.textContent = '地址已选中，可以手动复制。';
       }
     });
     button.hidden = false;

@@ -1,21 +1,18 @@
 ---
-import { ArrowRight, ArrowUpRight } from "@lucide/astro";
-import NoteCoverImage from "@/components/NoteCoverImage.astro";
-import ProjectCard from "@/components/ProjectCard.astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import SpecimenPlate from "@/components/SpecimenPlate.astro";
-import { site } from "@/data/site";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getPublishedNotes, getPublishedProjects } from "@/utils/content";
-import { formatDate } from "@/utils/date";
-import { getNoteCover } from "@/utils/note-cover";
-import { getReadingTime } from "@/utils/reading-time";
-import { withBase } from "@/utils/url";
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+import NoteCoverImage from '@/components/NoteCoverImage.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import SpecimenPlate from '@/components/SpecimenPlate.astro';
+import { site } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedNotes, getPublishedProjects } from '@/utils/content';
+import { formatDate } from '@/utils/date';
+import { getNoteCover } from '@/utils/note-cover';
+import { getReadingTime } from '@/utils/reading-time';
+import { withBase } from '@/utils/url';
 
-const [notes, projects] = await Promise.all([
-  getPublishedNotes(),
-  getPublishedProjects(),
-]);
+const [notes, projects] = await Promise.all([getPublishedNotes(), getPublishedProjects()]);
 const cover = notes.find((note) => note.data.featured) ?? notes[0];
 const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
 ---
@@ -28,12 +25,10 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
           <p class="cover-byline">
             <span>{site.author.name}</span>
             <span aria-hidden="true">·</span>
-            <time datetime={cover.data.date.toISOString()}>
-              {formatDate(cover.data.date)}
-            </time>
+            <time datetime={cover.data.date.toISOString()}>{formatDate(cover.data.date)}</time>
           </p>
         )}
-        <h1 id="cover-title">{cover?.data.title ?? "数字花园"}</h1>
+        <h1 id="cover-title">{cover?.data.title ?? '数字花园'}</h1>
         <p class="cover-deck">{cover?.data.description ?? site.description}</p>
         {cover && (
           <a
@@ -55,7 +50,7 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
         <section aria-labelledby="latest-heading">
           <div class="section-line">
             <h2 id="latest-heading">最近的笔记</h2>
-            <a class="text-action" href={withBase("/notes/")}>
+            <a class="text-action" href={withBase('/notes/')}>
               全部笔记 <ArrowRight class="size-4" aria-hidden="true" />
             </a>
           </div>
@@ -86,7 +81,7 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
         <section aria-labelledby="projects-heading">
           <div class="section-line">
             <h2 id="projects-heading">项目</h2>
-            <a class="text-action" href={withBase("/projects/")}>
+            <a class="text-action" href={withBase('/projects/')}>
               全部项目 <ArrowRight class="size-4" aria-hidden="true" />
             </a>
           </div>
@@ -114,8 +109,7 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
           ))}
         </ul>
         <a class="text-action" href={site.author.github}>
-          在 GitHub 上看我的代码{" "}
-          <ArrowUpRight class="size-4" aria-hidden="true" />
+          在 GitHub 上看我的代码 <ArrowUpRight class="size-4" aria-hidden="true" />
         </a>
       </div>
       <div class="about-plate">

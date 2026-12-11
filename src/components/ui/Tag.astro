@@ -1,6 +1,6 @@
 ---
-import { cn } from "@/lib/utils";
-import { topicUrl } from "@/utils/url";
+import { cn } from '@/lib/utils';
+import { topicUrl } from '@/utils/url';
 
 type Props = {
   tag: string;
@@ -14,7 +14,7 @@ const { tag, count, class: className } = Astro.props;
 <a
   href={topicUrl(tag)}
   class={cn(
-    "inline-flex min-h-8 items-center rounded-md bg-muted px-2 py-1 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11 justify-center text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground",
+    'inline-flex min-h-8 items-center rounded-md bg-muted px-2 py-1 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11 justify-center text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground',
     className,
   )}
 >

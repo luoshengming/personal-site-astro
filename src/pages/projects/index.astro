@@ -1,9 +1,9 @@
 ---
-import ProjectCard from "@/components/ProjectCard.astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import TopicLinks from "@/components/TopicLinks.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getPublishedProjects } from "@/utils/content";
+import ProjectCard from '@/components/ProjectCard.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import TopicLinks from '@/components/TopicLinks.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedProjects } from '@/utils/content';
 
 const projects = await getPublishedProjects();
 ---

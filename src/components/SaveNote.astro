@@ -1,5 +1,5 @@
 ---
-import { Bookmark } from "@lucide/astro";
+import { Bookmark } from '@lucide/astro';
 
 type Props = { id: string; title: string; compact?: boolean };
 const { id, title, compact = false } = Astro.props;
@@ -11,7 +11,7 @@ const { id, title, compact = false } = Astro.props;
     aria-pressed="false"
     aria-label={compact ? `稍后读，${title}` : undefined}
     title="稍后读"
-    class:list={["save-note", compact && "compact"]}
+    class:list={['save-note', compact && 'compact']}
   >
     <Bookmark class="size-4" aria-hidden="true" />
     {!compact && <span>稍后读</span>}
@@ -19,24 +19,22 @@ const { id, title, compact = false } = Astro.props;
   <span role="status" class="text-xs text-muted-foreground"></span>
 </div>
 <script>
-  import { element } from "@/utils/dom";
-  import { isSaved, observeReadingList, setSaved } from "@/utils/reading-list";
+  import { element } from '@/utils/dom';
+  import { isSaved, observeReadingList, setSaved } from '@/utils/reading-list';
 
   const buttons = new Map<HTMLButtonElement, string>();
-  for (const root of document.querySelectorAll<HTMLElement>(
-    "[data-save-note]",
-  )) {
+  for (const root of document.querySelectorAll<HTMLElement>('[data-save-note]')) {
     const id = root.dataset.saveNote;
     if (!id) continue;
-    const button = element<HTMLButtonElement>(root, "button");
-    const message = element(root, "[role=status]");
+    const button = element<HTMLButtonElement>(root, 'button');
+    const message = element(root, '[role=status]');
     buttons.set(button, id);
-    button.addEventListener("click", () => {
+    button.addEventListener('click', () => {
       try {
         setSaved(id, !isSaved(id));
-        message.textContent = "";
+        message.textContent = '';
       } catch {
-        message.textContent = "当前浏览器无法保存阅读清单。";
+        message.textContent = '当前浏览器无法保存阅读清单。';
       }
     });
     root.hidden = false;
@@ -44,8 +42,8 @@ const { id, title, compact = false } = Astro.props;
   observeReadingList(() => {
     for (const [button, id] of buttons) {
       const saved = isSaved(id);
-      button.setAttribute("aria-pressed", String(saved));
-      button.title = saved ? "从稍后读移除" : "加入稍后读";
+      button.setAttribute('aria-pressed', String(saved));
+      button.title = saved ? '从稍后读移除' : '加入稍后读';
     }
   });
 </script>
@@ -66,10 +64,10 @@ const { id, title, compact = false } = Astro.props;
   .save-note:hover {
     background: var(--muted);
   }
-  .save-note[aria-pressed="true"] {
+  .save-note[aria-pressed='true'] {
     color: var(--primary);
   }
-  .save-note[aria-pressed="true"] :global(svg) {
+  .save-note[aria-pressed='true'] :global(svg) {
     fill: currentColor;
   }
   .compact {

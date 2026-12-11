@@ -1,35 +1,27 @@
 ---
-import { getCollection, render } from "astro:content";
-import { ArrowLeft, ArrowRight, BookOpen } from "@lucide/astro";
-import NoteByline from "@/components/NoteByline.astro";
-import ReaderTools from "@/components/ReaderTools.astro";
-import ReadingLayout from "@/layouts/ReadingLayout.astro";
-import {
-  getNoteSeries,
-  getPublishedNotes,
-  getPublishedProjects,
-} from "@/utils/content";
-import { getNoteCover } from "@/utils/note-cover";
-import {
-  assertNoteProjects,
-  projectReferenceIds,
-} from "@/utils/project-reference";
-import { getReadingTime } from "@/utils/reading-time";
-import { withBase } from "@/utils/url";
+import { getCollection, render } from 'astro:content';
+import { ArrowLeft, ArrowRight, BookOpen } from '@lucide/astro';
+import NoteByline from '@/components/NoteByline.astro';
+import ReaderTools from '@/components/ReaderTools.astro';
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+import { getNoteSeries, getPublishedNotes, getPublishedProjects } from '@/utils/content';
+import { getNoteCover } from '@/utils/note-cover';
+import { assertNoteProjects, projectReferenceIds } from '@/utils/project-reference';
+import { getReadingTime } from '@/utils/reading-time';
+import { withBase } from '@/utils/url';
 export async function getStaticPaths() {
   const notes = await getPublishedNotes();
   // Draft projects are rendered in development only; a published note that
   // references one must fail the production build instead of losing its link.
   assertNoteProjects(
     notes,
-    projectReferenceIds(await getCollection("projects"), import.meta.env.DEV),
+    projectReferenceIds(await getCollection('projects'), import.meta.env.DEV),
   );
   const groups = await getNoteSeries(notes);
   const projects = await getPublishedProjects();
   return notes.map((note, index) => {
     const group = groups.find((entry) => entry.id === note.data.series?.id);
-    const chapter =
-      group?.notes.findIndex((entry) => entry.id === note.id) ?? -1;
+    const chapter = group?.notes.findIndex((entry) => entry.id === note.id) ?? -1;
     return {
       params: { slug: note.id },
       props: {
@@ -66,8 +58,8 @@ const minutes = getReadingTime(note.body);
       class="text-action"
       href={withBase(`/notes/series/${group.id}/`)}
     >
-      <BookOpen class="size-4" aria-hidden="true" /> {group.data.title} · 第{" "}
-      {chapter + 1} 篇 / 共 {group.notes.length} 篇
+      <BookOpen class="size-4" aria-hidden="true" /> {group.data.title} · 第 {chapter + 1} 篇 / 共{' '}
+      {group.notes.length} 篇
     </a>
   )}
   <ReaderTools slot="tools" id={note.id} {title} />
@@ -79,7 +71,7 @@ const minutes = getReadingTime(note.body);
         data-pagefind-ignore
         class="mt-8 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
       >
-        相关项目{" "}
+        相关项目{' '}
         <a class="text-action" href={withBase(`/projects/${project.id}/`)}>
           {project.data.title} <ArrowRight class="size-4" aria-hidden="true" />
         </a>
@@ -93,9 +85,7 @@ const minutes = getReadingTime(note.body);
       >
         {older && (
           <a href={withBase(`/notes/${older.id}/`)} class="group">
-            <span class="text-xs text-muted-foreground">
-              {group ? "专栏上一篇" : "上一篇"}
-            </span>
+            <span class="text-xs text-muted-foreground">{group ? '专栏上一篇' : '上一篇'}</span>
             <span class="mt-2 flex items-center gap-2 font-serif group-hover:text-primary">
               <ArrowLeft aria-hidden="true" class="size-4 shrink-0" />
               {older.data.title}
@@ -103,13 +93,8 @@ const minutes = getReadingTime(note.body);
           </a>
         )}
         {newer && (
-          <a
-            href={withBase(`/notes/${newer.id}/`)}
-            class="group sm:col-start-2 sm:text-right"
-          >
-            <span class="text-xs text-muted-foreground">
-              {group ? "专栏下一篇" : "下一篇"}
-            </span>
+          <a href={withBase(`/notes/${newer.id}/`)} class="group sm:col-start-2 sm:text-right">
+            <span class="text-xs text-muted-foreground">{group ? '专栏下一篇' : '下一篇'}</span>
             <span class="mt-2 flex items-center gap-2 font-serif group-hover:text-primary sm:justify-end">
               {newer.data.title}
               <ArrowRight aria-hidden="true" class="size-4 shrink-0" />

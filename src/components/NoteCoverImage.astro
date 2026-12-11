@@ -1,6 +1,6 @@
 ---
-import { Image } from "astro:assets";
-import type { NoteCover } from "@/utils/note-cover";
+import { Image } from 'astro:assets';
+import type { NoteCover } from '@/utils/note-cover';
 
 type Props = {
   cover: NoteCover;
@@ -17,17 +17,17 @@ const widths = [
 
 <Image
   src={cover.src}
-  alt={small ? "" : cover.alt}
+  alt={small ? '' : cover.alt}
   width={maxWidth}
   widths={widths}
   sizes={
     small
-      ? "(min-width: 640px) 128px, 88px"
-      : "(min-width: 1152px) 560px, (min-width: 768px) 48vw, calc(100vw - 40px)"
+      ? '(min-width: 640px) 128px, 88px'
+      : '(min-width: 1152px) 560px, (min-width: 768px) 48vw, calc(100vw - 40px)'
   }
   format="webp"
-  loading={small ? "lazy" : "eager"}
-  fetchpriority={small ? "auto" : "high"}
-  data-pagefind-meta={pagefindMeta ? "image[src]" : undefined}
+  loading={small ? 'lazy' : 'eager'}
+  fetchpriority={small ? 'auto' : 'high'}
+  data-pagefind-meta={pagefindMeta ? 'image[src]' : undefined}
   class="block size-full object-cover"
 />

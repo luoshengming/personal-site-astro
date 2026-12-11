@@ -1,17 +1,15 @@
 ---
-import { ChevronRight } from "@lucide/astro";
-import type { Project } from "@/utils/content";
-import { withBase } from "@/utils/url";
+import { ChevronRight } from '@lucide/astro';
+import type { Project } from '@/utils/content';
+import { withBase } from '@/utils/url';
 
-type Props = { project: Project; heading?: "h2" | "h3" };
-const { project, heading: Heading = "h3" } = Astro.props;
+type Props = { project: Project; heading?: 'h2' | 'h3' };
+const { project, heading: Heading = 'h3' } = Astro.props;
 ---
 
 <a class="project-entry" href={withBase(`/projects/${project.id}/`)}>
   <div class="flex items-baseline gap-2">
-    <Heading class="font-serif text-xl font-semibold">
-      {project.data.title}
-    </Heading>
+    <Heading class="font-serif text-xl font-semibold">{project.data.title}</Heading>
     <span class="project-status">{project.data.status}</span>
   </div>
   <p>{project.data.description}</p>

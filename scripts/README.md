@@ -12,8 +12,8 @@
 
 ```js
 await page.setViewport({ width: 1200, height: 630 });
-await page.goto("file:///path/to/scripts/og.html");
-await page.screenshot({ path: "public/og.png" });
+await page.goto('file:///path/to/scripts/og.html');
+await page.screenshot({ path: 'public/og.png' });
 ```
 
 生成图已经提交，构建流程不需要 Chrome 或截图依赖。

@@ -1,20 +1,18 @@
 ---
-type Props = { title: string; description?: string; as?: "h1" | "h2" };
-const { title, description, as: Heading = "h2" } = Astro.props;
+type Props = { title: string; description?: string; as?: 'h1' | 'h2' };
+const { title, description, as: Heading = 'h2' } = Astro.props;
 ---
 
 <div>
   <Heading
     class:list={[
-      "font-serif font-semibold tracking-tight",
-      Heading === "h1" ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl",
+      'font-serif font-semibold tracking-tight',
+      Heading === 'h1' ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl',
     ]}
   >
     {title}
   </Heading>
   {description && (
-    <p class="mt-3 max-w-2xl text-pretty leading-7 text-muted-foreground">
-      {description}
-    </p>
+    <p class="mt-3 max-w-2xl text-pretty leading-7 text-muted-foreground">{description}</p>
   )}
 </div>

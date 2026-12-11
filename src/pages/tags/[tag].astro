@@ -1,25 +1,18 @@
 ---
-import { ArrowRight, ChevronLeft } from "@lucide/astro";
-import NoteCard from "@/components/NoteCard.astro";
-import NoteCoverImage from "@/components/NoteCoverImage.astro";
-import ProjectCard from "@/components/ProjectCard.astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import Tag from "@/components/ui/Tag.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import {
-  collectTags,
-  getPublishedNotes,
-  getPublishedProjects,
-} from "@/utils/content";
-import { formatDate } from "@/utils/date";
-import { getNoteCover } from "@/utils/note-cover";
-import { topicDirectory, withBase } from "@/utils/url";
+import { ArrowRight, ChevronLeft } from '@lucide/astro';
+import NoteCard from '@/components/NoteCard.astro';
+import NoteCoverImage from '@/components/NoteCoverImage.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Tag from '@/components/ui/Tag.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { collectTags, getPublishedNotes, getPublishedProjects } from '@/utils/content';
+import { formatDate } from '@/utils/date';
+import { getNoteCover } from '@/utils/note-cover';
+import { topicDirectory, withBase } from '@/utils/url';
 
 export async function getStaticPaths() {
-  const [notes, projects] = await Promise.all([
-    getPublishedNotes(),
-    getPublishedProjects(),
-  ]);
+  const [notes, projects] = await Promise.all([getPublishedNotes(), getPublishedProjects()]);
   return collectTags(notes, projects).map(({ name }) => ({
     params: { tag: name },
     props: {
@@ -38,7 +31,7 @@ const count = [
   projects.length && `${projects.length} 个项目`,
 ]
   .filter(Boolean)
-  .join(" · ");
+  .join(' · ');
 const related = collectTags(notes, projects)
   .filter(({ name }) => name !== tag)
   .sort((a, b) => b.count - a.count)
@@ -60,7 +53,7 @@ const related = collectTags(notes, projects)
       <SectionHeading as="h1" title={tag} />
       <p>{count}</p>
     </header>
-    <article class:list={["topic-lead", { "with-cover": !!leadNote }]}>
+    <article class:list={['topic-lead', { 'with-cover': !!leadNote }]}>
       {leadNote && (
         <div class="lead-art">
           <NoteCoverImage cover={getNoteCover(leadNote)} />
@@ -68,7 +61,7 @@ const related = collectTags(notes, projects)
       )}
       <div class="lead-copy">
         <p class="lead-meta">
-          {leadNote ? "最新笔记" : "项目"} <span aria-hidden="true">·</span>{" "}
+          {leadNote ? '最新笔记' : '项目'} <span aria-hidden="true">·</span>{' '}
           {leadNote ? (
             <time datetime={leadNote.data.date.toISOString()}>
               {formatDate(leadNote.data.date)}
@@ -81,10 +74,10 @@ const related = collectTags(notes, projects)
         <p class="lead-desc">{lead.data.description}</p>
         <a
           class="lead-open"
-          href={withBase(`/${leadNote ? "notes" : "projects"}/${lead.id}/`)}
-          aria-label={`${leadNote ? "阅读笔记" : "查看项目"}：${lead.data.title}`}
+          href={withBase(`/${leadNote ? 'notes' : 'projects'}/${lead.id}/`)}
+          aria-label={`${leadNote ? '阅读笔记' : '查看项目'}：${lead.data.title}`}
         >
-          {leadNote ? "阅读笔记" : "查看项目"}
+          {leadNote ? '阅读笔记' : '查看项目'}
           <ArrowRight class="size-4" aria-hidden="true" />
         </a>
       </div>
@@ -100,7 +93,7 @@ const related = collectTags(notes, projects)
       )}
       {listedProjects.length > 0 && (
         <section class="topic-section">
-          <h2>{leadNote ? "相关项目" : "更多项目"}</h2>
+          <h2>{leadNote ? '相关项目' : '更多项目'}</h2>
           {listedProjects.map((project) => (
             <ProjectCard {project} />
           ))}
@@ -185,7 +178,7 @@ const related = collectTags(notes, projects)
     font-weight: 550;
   }
   .lead-open::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
   }
@@ -219,7 +212,7 @@ const related = collectTags(notes, projects)
     .topic-lead:not(.with-cover) .lead-copy {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas: "meta description" "title action";
+      grid-template-areas: 'meta description' 'title action';
       column-gap: 2rem;
     }
     .topic-lead:not(.with-cover) .lead-meta {

@@ -1,8 +1,8 @@
 ---
-import { Share } from "@lucide/astro";
-import ReaderFontSize from "@/components/ReaderFontSize.astro";
-import SaveNote from "@/components/SaveNote.astro";
-import { withBase } from "@/utils/url";
+import { Share } from '@lucide/astro';
+import ReaderFontSize from '@/components/ReaderFontSize.astro';
+import SaveNote from '@/components/SaveNote.astro';
+import { withBase } from '@/utils/url';
 
 type Props = { id: string; title: string };
 const { id, title } = Astro.props;
@@ -15,15 +15,11 @@ const { id, title } = Astro.props;
     <button type="button" data-share-title={title}>
       <Share aria-hidden="true" class="size-4" /> 分享
     </button>
-    <a class="list-link text-action" href={withBase("/notes/#saved")}>
+    <a class="list-link text-action" href={withBase('/notes/#saved')}>
       查看清单
     </a>
   </fieldset>
-  <p
-    data-reader-message
-    role="status"
-    class="text-sm text-muted-foreground"
-  ></p>
+  <p data-reader-message role="status" class="text-sm text-muted-foreground"></p>
   <input
     data-share-url
     hidden
@@ -33,33 +29,31 @@ const { id, title } = Astro.props;
   />
 </div>
 <script>
-  import { element } from "@/utils/dom";
+  import { element } from '@/utils/dom';
 
-  const article = element(document, "article");
-  const toolbar = element(article, "[data-reader-tools]");
-  const share = element<HTMLButtonElement>(toolbar, "[data-share-title]");
-  const message = element(toolbar, "[data-reader-message]");
-  const link = element<HTMLInputElement>(toolbar, "[data-share-url]");
-  share.addEventListener("click", async () => {
+  const article = element(document, 'article');
+  const toolbar = element(article, '[data-reader-tools]');
+  const share = element<HTMLButtonElement>(toolbar, '[data-share-title]');
+  const message = element(toolbar, '[data-reader-message]');
+  const link = element<HTMLInputElement>(toolbar, '[data-share-url]');
+  share.addEventListener('click', async () => {
     const url =
-      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ??
-      location.href;
-    message.textContent = "";
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? location.href;
+    message.textContent = '';
     link.hidden = true;
     if (navigator.share) {
       try {
         await navigator.share({ title: share.dataset.shareTitle, url });
         return;
       } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
+        if (error instanceof DOMException && error.name === 'AbortError') return;
       }
     }
     try {
       await navigator.clipboard.writeText(url);
-      message.textContent = "文章链接已复制。";
+      message.textContent = '文章链接已复制。';
     } catch {
-      message.textContent = "复制下方链接即可分享。";
+      message.textContent = '复制下方链接即可分享。';
       link.value = url;
       link.hidden = false;
       link.focus();
@@ -80,7 +74,7 @@ const { id, title } = Astro.props;
     display: none;
     margin-inline-start: 0.5rem;
   }
-  .tools:has([aria-pressed="true"]) .list-link {
+  .tools:has([aria-pressed='true']) .list-link {
     display: inline-flex;
   }
   .tools > button {

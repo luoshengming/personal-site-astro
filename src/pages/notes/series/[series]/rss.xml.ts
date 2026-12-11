@@ -1,7 +1,7 @@
-import type { InferGetStaticPropsType } from "astro";
-import { site } from "@/data/site";
-import { getNoteSeries, getPublishedNotes } from "@/utils/content";
-import { noteFeed } from "@/utils/feed";
+import type { InferGetStaticPropsType } from 'astro';
+import { site } from '@/data/site';
+import { getNoteSeries, getPublishedNotes } from '@/utils/content';
+import { noteFeed } from '@/utils/feed';
 
 export async function getStaticPaths() {
   const series = await getNoteSeries(await getPublishedNotes());

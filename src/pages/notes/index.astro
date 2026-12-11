@@ -1,14 +1,14 @@
 ---
-import { Bookmark, Rss } from "@lucide/astro";
-import NoteCard from "@/components/NoteCard.astro";
-import SaveNote from "@/components/SaveNote.astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import SeriesCover from "@/components/SeriesCover.astro";
-import TopicLinks from "@/components/TopicLinks.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getNoteSeries, getPublishedNotes } from "@/utils/content";
-import { archiveYear } from "@/utils/date";
-import { withBase } from "@/utils/url";
+import { Bookmark, Rss } from '@lucide/astro';
+import NoteCard from '@/components/NoteCard.astro';
+import SaveNote from '@/components/SaveNote.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import SeriesCover from '@/components/SeriesCover.astro';
+import TopicLinks from '@/components/TopicLinks.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getNoteSeries, getPublishedNotes } from '@/utils/content';
+import { archiveYear } from '@/utils/date';
+import { withBase } from '@/utils/url';
 
 const notes = await getPublishedNotes();
 const series = await getNoteSeries(notes);
@@ -25,7 +25,7 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
   <section class="mx-auto w-full max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
     <header class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <SectionHeading as="h1" title="笔记档案" />
-      <a href={withBase("/subscribe/")} class="text-action">
+      <a href={withBase('/subscribe/')} class="text-action">
         <Rss class="size-4" aria-hidden="true" /> 订阅 RSS
       </a>
     </header>
@@ -46,7 +46,7 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
               全部笔记 <span>{notes.length}</span>
             </button>
             <button type="button" data-view="saved" aria-pressed="false">
-              <Bookmark aria-hidden="true" class="size-3.5" /> 稍后读{" "}
+              <Bookmark aria-hidden="true" class="size-3.5" /> 稍后读{' '}
               <span data-saved-count>0</span>
             </button>
           </fieldset>
@@ -57,11 +57,7 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
           <p class="mt-2 text-sm leading-6 text-muted-foreground">
             轻点笔记旁的书签，就能在这台设备上找到它。
           </p>
-          <button
-            type="button"
-            class="text-action mt-3 cursor-pointer"
-            data-show-all
-          >
+          <button type="button" class="text-action mt-3 cursor-pointer" data-show-all>
             浏览全部笔记
           </button>
         </div>
@@ -81,60 +77,50 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
   </section>
 </BaseLayout>
 <script>
-  import { element } from "@/utils/dom";
-  import { isSaved, observeReadingList } from "@/utils/reading-list";
+  import { element } from '@/utils/dom';
+  import { isSaved, observeReadingList } from '@/utils/reading-list';
 
-  const controls = element(document, "[data-list-controls]");
-  const empty = element(document, "[data-list-empty]");
-  const rows = document.querySelectorAll<HTMLElement>("[data-note-row]");
-  const views =
-    controls.querySelectorAll<HTMLButtonElement>("button[data-view]");
-  const status = element(document, "[data-list-status]");
-  const savedCount = element(controls, "[data-saved-count]");
+  const controls = element(document, '[data-list-controls]');
+  const empty = element(document, '[data-list-empty]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-note-row]');
+  const views = controls.querySelectorAll<HTMLButtonElement>('button[data-view]');
+  const status = element(document, '[data-list-status]');
+  const savedCount = element(controls, '[data-saved-count]');
 
   function refresh() {
-    const savedOnly = location.hash === "#saved";
+    const savedOnly = location.hash === '#saved';
     let count = 0;
     for (const row of rows) {
-      const saved = isSaved(row.dataset.noteRow ?? "");
+      const saved = isSaved(row.dataset.noteRow ?? '');
       if (saved) count++;
       const hide = savedOnly && !saved;
       if (hide && row.contains(document.activeElement)) views[1].focus();
       row.hidden = hide;
     }
-    for (const year of document.querySelectorAll<HTMLElement>(
-      "[data-archive-year]",
-    )) {
-      year.hidden = !year.querySelector("[data-note-row]:not([hidden])");
+    for (const year of document.querySelectorAll<HTMLElement>('[data-archive-year]')) {
+      year.hidden = !year.querySelector('[data-note-row]:not([hidden])');
     }
     for (const button of views) {
-      button.setAttribute(
-        "aria-pressed",
-        String((button.dataset.view === "saved") === savedOnly),
-      );
+      button.setAttribute('aria-pressed', String((button.dataset.view === 'saved') === savedOnly));
     }
     savedCount.textContent = String(count);
     empty.hidden = !(savedOnly && count === 0);
-    status.textContent = savedOnly
-      ? `稍后读，共 ${count} 篇`
-      : `全部笔记，共 ${rows.length} 篇`;
+    status.textContent = savedOnly ? `稍后读，共 ${count} 篇` : `全部笔记，共 ${rows.length} 篇`;
   }
   function selectView(saved: boolean) {
     const url = new URL(location.href);
-    url.hash = saved ? "saved" : "";
-    if (url.href !== location.href) history.pushState(null, "", url);
+    url.hash = saved ? 'saved' : '';
+    if (url.href !== location.href) history.pushState(null, '', url);
     refresh();
   }
   for (const button of views)
-    button.addEventListener("click", () =>
-      selectView(button.dataset.view === "saved"),
-    );
-  element(document, "[data-show-all]").addEventListener("click", () => {
+    button.addEventListener('click', () => selectView(button.dataset.view === 'saved'));
+  element(document, '[data-show-all]').addEventListener('click', () => {
     selectView(false);
     views[0].focus();
   });
-  window.addEventListener("popstate", refresh);
-  window.addEventListener("hashchange", refresh);
+  window.addEventListener('popstate', refresh);
+  window.addEventListener('hashchange', refresh);
   observeReadingList(refresh);
   controls.hidden = false;
 </script>
@@ -159,7 +145,7 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
     color: var(--muted-foreground);
     font-size: 0.875rem;
   }
-  .list-switch [aria-pressed="true"] {
+  .list-switch [aria-pressed='true'] {
     background: var(--background);
     box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 16%, transparent);
     color: var(--foreground);
@@ -201,7 +187,7 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
       min-height: 1.5rem;
       padding-inline-end: 2.75rem;
     }
-    .archive-row :global([role="status"]:not(:empty)) {
+    .archive-row :global([role='status']:not(:empty)) {
       position: absolute;
       inset-inline-end: 0;
       top: 100%;

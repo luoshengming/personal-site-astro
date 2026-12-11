@@ -1,12 +1,12 @@
 ---
-import { render } from "astro:content";
-import { ArrowUpRight, GitBranch } from "@lucide/astro";
-import Badge from "@/components/ui/Badge.astro";
-import Button from "@/components/ui/Button.astro";
-import ReadingLayout from "@/layouts/ReadingLayout.astro";
-import { getPublishedProjects, type Project } from "@/utils/content";
-import { formatDate } from "@/utils/date";
-import { withBase } from "@/utils/url";
+import { render } from 'astro:content';
+import { ArrowUpRight, GitBranch } from '@lucide/astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+import { getPublishedProjects, type Project } from '@/utils/content';
+import { formatDate } from '@/utils/date';
+import { withBase } from '@/utils/url';
 
 export async function getStaticPaths() {
   const projects = await getPublishedProjects();
@@ -20,14 +20,7 @@ const { Content, headings } = await render(project);
 const { title, description, date, tags, status, href, repo } = project.data;
 ---
 
-<ReadingLayout
-  section="projects"
-  {title}
-  {description}
-  {date}
-  {tags}
-  {headings}
->
+<ReadingLayout section="projects" {title} {description} {date} {tags} {headings}>
   <Fragment slot="meta">
     <Badge variant="outline">{status}</Badge>
     <time datetime={date.toISOString()}>{formatDate(date)}</time>

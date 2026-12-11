@@ -1,8 +1,6 @@
 # luoshengming.cn
 
-> 本仓库是私有工作区的发布快照；改动在上游完成，随发布提交带出。
-
-`luoshengming.cn` 上的数字花园。纯静态 Astro 站点，目标是**内容优先、默认零 JS、长期可维护**，与 `luoshengming.com` 上的 Next.js 站点并行维护。
+`luoshengming.cn` 上的数字花园。纯静态 Astro 站点，目标是**内容优先、默认零 JS、长期可维护**；与 `luoshengming.com` 的 Next.js 版本共享同一套内容、视觉与交互契约。
 
 ## 技术栈
 
@@ -21,6 +19,8 @@
 | 包管理 | pnpm                                          | 12.26.0         |
 | 部署   | GitHub Pages（GitHub Actions）                | -               |
 
+> 版本以 `package.json` 为准。
+
 > TypeScript 使用 6.0.3 而不是 7：`@astrojs/check` 当前 peer 范围是 `^5 || ^6`。等它支持 7 后再升级，不要为了“版本最新”让 `astro check` 失效。
 
 ## 本地开发
@@ -32,7 +32,9 @@ pnpm install
 pnpm dev        # http://localhost:4321
 pnpm build      # 静态输出到 dist/
 pnpm preview    # 预览 dist/
+pnpm test       # Vitest 单测
 pnpm test:e2e   # 构建后用独立预览端口运行 Playwright，包括封面与离线回访
+pnpm knip       # 未使用文件 / 依赖检查
 pnpm check      # astro check，检查 .astro 和 TS
 pnpm lint       # Biome 检查，Prettier 校验 Astro 模板与 Markdown 笔记
 pnpm format     # 按同一组规则格式化
@@ -65,6 +67,7 @@ src/
   content.config.ts    # Content Collections 的 schema
   data/site.ts         # 站点文案、导航、作者信息
   layouts/BaseLayout.astro
+  layouts/ReadingLayout.astro
   pages/
     index.astro
     notes/             # 列表 + [...slug] 详情
@@ -87,16 +90,16 @@ scripts/og.html        # 社交分享图的源文件
 
 ```yaml
 ---
-title: "标题"
-description: "一句话摘要"
+title: '标题'
+description: '一句话摘要'
 date: 2026-11-27
-tags: ["Astro", "工程化"]
+tags: ['Astro', '工程化']
 series: building-the-garden # 可选，引用 src/content/series/ 下的文件名（不含扩展名）
 project: astro-garden # 可选，文章实际讨论的项目 ID
 updated: 2026-12-02 # 可选，实质修订的日期
 cover:
-  src: "../../assets/covers/mountain-valley.webp"
-  alt: "松林间的溪流通往远处的群峰"
+  src: '../../assets/covers/mountain-valley.webp'
+  alt: '松林间的溪流通往远处的群峰'
 draft: false
 featured: false
 ---
@@ -106,13 +109,13 @@ featured: false
 
 ```yaml
 ---
-title: "项目名"
-description: "一句话摘要"
+title: '项目名'
+description: '一句话摘要'
 date: 2026-11-27
-tags: ["Astro"]
-status: "持续迭代"
-href: "https://example.com" # 可选，外部 URL 或 / 开头的站内路径
-repo: "https://github.com/..." # 可选
+tags: ['Astro']
+status: '持续迭代'
+href: 'https://example.com' # 可选，外部 URL 或 / 开头的站内路径
+repo: 'https://github.com/...' # 可选
 order: 0
 draft: false
 ---
@@ -191,7 +194,7 @@ draft: false
 
 ## 与 `.com` 站点的关系
 
-- `.com`：Next.js 16 + React 19，应用生态更完整，作为对照基线。
-- `.cn`：Astro 7，内容优先、默认零 JS，作为更轻的静态方案。
+- `.com`：Next.js 16 + React 19，数字花园的 Next.js 实现，与 `.cn` 共享内容、视觉与交互契约。
+- `.cn`：Astro 7，内容优先、默认零 JS，是数字花园的内容与阅读基准。
 - 两个站点共享同一套个人叙事和内容字段；改内容时尽量同步两边。
 - 不要把服务端能力引入这个仓库：这里只有静态输出。

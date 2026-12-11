@@ -1,16 +1,16 @@
 ---
-import { ArrowLeft, ChevronDown } from "@lucide/astro";
-import type { MarkdownHeading } from "astro";
-import NoteCoverImage from "@/components/NoteCoverImage.astro";
-import Toc from "@/components/Toc.astro";
-import Tag from "@/components/ui/Tag.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { formatDate } from "@/utils/date";
-import type { NoteCover } from "@/utils/note-cover";
-import { withBase } from "@/utils/url";
+import { ArrowLeft, ChevronDown } from '@lucide/astro';
+import type { MarkdownHeading } from 'astro';
+import NoteCoverImage from '@/components/NoteCoverImage.astro';
+import Toc from '@/components/Toc.astro';
+import Tag from '@/components/ui/Tag.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate } from '@/utils/date';
+import type { NoteCover } from '@/utils/note-cover';
+import { withBase } from '@/utils/url';
 
 type Props = {
-  section: "notes" | "projects";
+  section: 'notes' | 'projects';
   title: string;
   description: string;
   date: Date;
@@ -19,10 +19,9 @@ type Props = {
   headings: MarkdownHeading[];
   cover?: NoteCover;
 };
-const { section, title, description, date, updated, tags, headings, cover } =
-  Astro.props;
-const isNote = section === "notes";
-const kind = isNote ? "note" : "project";
+const { section, title, description, date, updated, tags, headings, cover } = Astro.props;
+const isNote = section === 'notes';
+const kind = isNote ? 'note' : 'project';
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = tocHeadings.length > 1;
 ---
@@ -31,33 +30,25 @@ const hasToc = tocHeadings.length > 1;
   title={title}
   description={description}
   type="article"
-  schemaType={isNote ? "BlogPosting" : "Article"}
+  schemaType={isNote ? 'BlogPosting' : 'Article'}
   publishedTime={date}
   modifiedTime={updated}
   tags={tags}
   {cover}
 >
   <article
-    class:list={[
-      "mx-auto w-full max-w-6xl px-5 pb-4 pt-9 sm:px-8 sm:pt-12",
-      hasToc && "with-rail",
-    ]}
+    class:list={['mx-auto w-full max-w-6xl px-5 pb-4 pt-9 sm:px-8 sm:pt-12', hasToc && 'with-rail']}
     data-pagefind-body
     data-pagefind-filter={`kind:${kind}`}
     data-pagefind-meta={`kind:${kind}`}
   >
-    <div class:list={[!cover && "reading-frame"]}>
-      <a
-        class="text-action"
-        href={withBase(`/${section}/`)}
-        data-pagefind-ignore
-      >
-        <ArrowLeft class="size-4" aria-hidden="true" />{" "}
-        {isNote ? "所有笔记" : "所有项目"}
+    <div class:list={[!cover && 'reading-frame']}>
+      <a class="text-action" href={withBase(`/${section}/`)} data-pagefind-ignore>
+        <ArrowLeft class="size-4" aria-hidden="true" /> {isNote ? '所有笔记' : '所有项目'}
       </a>
       <header
         data-pagefind-meta={`date:${formatDate(date)}`}
-        class:list={["reader-head", cover && "with-art"]}
+        class:list={['reader-head', cover && 'with-art']}
       >
         <div>
           <slot name="series" />
@@ -78,7 +69,7 @@ const hasToc = tocHeadings.length > 1;
               ))}
             </div>
           )}
-          {Astro.slots.has("links") && (
+          {Astro.slots.has('links') && (
             <div data-pagefind-ignore>
               <slot name="links" />
             </div>
@@ -94,10 +85,7 @@ const hasToc = tocHeadings.length > 1;
     <div class="reading-frame">
       <slot name="tools" />
       {hasToc && (
-        <details
-          class="mobile-toc mt-6 border-y border-border lg:hidden"
-          data-pagefind-ignore
-        >
+        <details class="mobile-toc mt-6 border-y border-border lg:hidden" data-pagefind-ignore>
           <summary class="flex min-h-11 cursor-pointer items-center justify-between text-sm text-primary">
             本文目录 <span class="current-heading" data-current-heading></span>
             <ChevronDown aria-hidden="true" class="size-4 shrink-0" />
@@ -201,15 +189,14 @@ const hasToc = tocHeadings.length > 1;
       scroll-padding-top: var(--reader-masthead-height);
     }
     /* Keep fragment and keyboard destinations below the openable toolbar. */
-    .mobile-toc[data-enhanced]
-      ~ :global(* :is([id], a[href], button, [tabindex])) {
+    .mobile-toc[data-enhanced] ~ :global(* :is([id], a[href], button, [tabindex])) {
       scroll-margin-top: 4.25rem;
     }
   }
-  article[data-font-size="large"] .prose {
+  article[data-font-size='large'] .prose {
     font-size: 1.15rem;
   }
-  article[data-font-size="extra"] .prose {
+  article[data-font-size='extra'] .prose {
     font-size: 1.3rem;
   }
   @media (min-width: 64rem) {

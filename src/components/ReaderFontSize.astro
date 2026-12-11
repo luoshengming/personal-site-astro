@@ -1,10 +1,10 @@
 ---
-import { Check, ChevronDown, Type } from "@lucide/astro";
+import { Check, ChevronDown, Type } from '@lucide/astro';
 
 const sizes = [
-  { value: "standard", label: "标准字号" },
-  { value: "large", label: "大字号" },
-  { value: "extra", label: "特大字号" },
+  { value: 'standard', label: '标准字号' },
+  { value: 'large', label: '大字号' },
+  { value: 'extra', label: '特大字号' },
 ];
 ---
 
@@ -19,12 +19,7 @@ const sizes = [
     <legend class="sr-only">正文字号</legend>
     {sizes.map(({ value, label }) => (
       <label>
-        <input
-          type="radio"
-          name="reader-font-size"
-          value={value}
-          checked={value === "standard"}
-        />
+        <input type="radio" name="reader-font-size" value={value} checked={value === 'standard'} />
         <span>{label}</span>
         <Check aria-hidden="true" class="check size-4" />
       </label>
@@ -33,20 +28,20 @@ const sizes = [
 </details>
 
 <script>
-  import { element } from "@/utils/dom";
+  import { element } from '@/utils/dom';
 
-  const article = element(document, "article");
-  const picker = element<HTMLDetailsElement>(article, "[data-font-picker]");
-  const trigger = element(picker, "summary");
-  const choices = element(picker, ".choices");
-  const current = element(picker, ".current-size");
-  const radios = [...picker.querySelectorAll<HTMLInputElement>("input")];
+  const article = element(document, 'article');
+  const picker = element<HTMLDetailsElement>(article, '[data-font-picker]');
+  const trigger = element(picker, 'summary');
+  const choices = element(picker, '.choices');
+  const current = element(picker, '.current-size');
+  const radios = [...picker.querySelectorAll<HTMLInputElement>('input')];
   const key = `garden:${import.meta.env.BASE_URL}:font-size`;
 
   function applySize(radio: HTMLInputElement) {
     radio.checked = true;
     article.dataset.fontSize = radio.value;
-    current.textContent = radio.labels?.[0]?.textContent?.trim() ?? "";
+    current.textContent = radio.labels?.[0]?.textContent?.trim() ?? '';
   }
   function restoreSize() {
     try {
@@ -61,22 +56,19 @@ const sizes = [
     trigger.focus({ preventScroll: true });
   }
 
-  picker.addEventListener("toggle", () => {
+  picker.addEventListener('toggle', () => {
     if (!picker.open) return;
     const { top, bottom } = trigger.getBoundingClientRect();
     const below = document.documentElement.clientHeight - bottom;
-    picker.toggleAttribute(
-      "data-above",
-      below < choices.offsetHeight + 4 && top > below,
-    );
+    picker.toggleAttribute('data-above', below < choices.offsetHeight + 4 && top > below);
   });
   restoreSize();
-  window.addEventListener("pageshow", restoreSize);
-  window.addEventListener("storage", (event) => {
+  window.addEventListener('pageshow', restoreSize);
+  window.addEventListener('storage', (event) => {
     if (!event.key || event.key === key) restoreSize();
   });
   for (const radio of radios) {
-    radio.addEventListener("change", () => {
+    radio.addEventListener('change', () => {
       applySize(radio);
       try {
         localStorage.setItem(key, radio.value);
@@ -84,31 +76,27 @@ const sizes = [
         // The selected size still applies.
       }
     });
-    radio.addEventListener("click", (event) => {
+    radio.addEventListener('click', (event) => {
       if (event.detail > 0) closePicker();
     });
   }
-  picker.addEventListener("keydown", (event) => {
+  picker.addEventListener('keydown', (event) => {
     if (!picker.open) return;
-    if (event.key === "Tab") {
+    if (event.key === 'Tab') {
       requestAnimationFrame(() => {
         if (!picker.contains(document.activeElement)) picker.open = false;
       });
     }
     if (
-      event.key === "Escape" ||
-      (event.key === "Enter" && event.target instanceof HTMLInputElement)
+      event.key === 'Escape' ||
+      (event.key === 'Enter' && event.target instanceof HTMLInputElement)
     ) {
       event.preventDefault();
       closePicker();
     }
   });
-  document.addEventListener("pointerdown", (event) => {
-    if (
-      picker.open &&
-      event.target instanceof Node &&
-      !picker.contains(event.target)
-    )
+  document.addEventListener('pointerdown', (event) => {
+    if (picker.open && event.target instanceof Node && !picker.contains(event.target))
       picker.open = false;
   });
 </script>
@@ -177,10 +165,10 @@ const sizes = [
     opacity: 0;
     cursor: pointer;
   }
-  .choices label:has([value="large"]) {
+  .choices label:has([value='large']) {
     font-size: 1.15rem;
   }
-  .choices label:has([value="extra"]) {
+  .choices label:has([value='extra']) {
     font-size: 1.3rem;
   }
   .choices label:has(:checked) {

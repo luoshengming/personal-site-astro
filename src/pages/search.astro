@@ -1,30 +1,27 @@
 ---
-import { Image } from "astro:assets";
-import { ArrowRight, Search, X } from "@lucide/astro";
-import readingWindow from "@/assets/covers/reading-window.webp";
-import NoteCoverImage from "@/components/NoteCoverImage.astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import { Image } from 'astro:assets';
+import { ArrowRight, Search, X } from '@lucide/astro';
+import readingWindow from '@/assets/covers/reading-window.webp';
+import NoteCoverImage from '@/components/NoteCoverImage.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   collectTags,
   getNoteSeries,
   getPublishedNotes,
   getPublishedProjects,
-} from "@/utils/content";
-import { formatDate } from "@/utils/date";
-import { getNoteCover } from "@/utils/note-cover";
-import { topicUrl, withBase } from "@/utils/url";
-import "@/styles/search.css";
+} from '@/utils/content';
+import { formatDate } from '@/utils/date';
+import { getNoteCover } from '@/utils/note-cover';
+import { topicUrl, withBase } from '@/utils/url';
+import '@/styles/search.css';
 
-const [notes, projects] = await Promise.all([
-  getPublishedNotes(),
-  getPublishedProjects(),
-]);
+const [notes, projects] = await Promise.all([getPublishedNotes(), getPublishedProjects()]);
 const groups = await getNoteSeries(notes);
 const kinds = [
-  { value: "note", label: "笔记", count: notes.length },
-  { value: "project", label: "项目", count: projects.length },
-  { value: "series", label: "专栏", count: groups.length },
+  { value: 'note', label: '笔记', count: notes.length },
+  { value: 'project', label: '项目', count: projects.length },
+  { value: 'series', label: '专栏', count: groups.length },
 ].filter((kind) => kind.count);
 const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
 ---
@@ -47,7 +44,7 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
             groups.length && `${groups.length} 个专栏`,
           ]
             .filter(Boolean)
-            .join(" · ")}
+            .join(' · ')}
         </p>
       </div>
       <div class="search-art" aria-hidden="true">
@@ -61,12 +58,7 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
         />
       </div>
       <search class="query-area" aria-label="站内搜索">
-        <form
-          id="garden-search-form"
-          class="query-field"
-          action={withBase("/search/")}
-          hidden
-        >
+        <form id="garden-search-form" class="query-field" action={withBase('/search/')} hidden>
           <Search aria-hidden="true" class="size-5 shrink-0" />
           <input
             id="garden-query"
@@ -78,13 +70,7 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
             enterkeyhint="search"
             maxlength="200"
           />
-          <button
-            type="button"
-            id="clear-query"
-            aria-label="清除搜索"
-            title="清除搜索"
-            hidden
-          >
+          <button type="button" id="clear-query" aria-label="清除搜索" title="清除搜索" hidden>
             <X class="size-4" aria-hidden="true" />
           </button>
         </form>
@@ -98,21 +84,14 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
     <section id="search-matches" aria-label="搜索结果" hidden>
       <fieldset class="search-scopes" aria-label="搜索范围">
         <legend class="sr-only">搜索范围</legend>
-        {[{ value: "all", label: "全部" }, ...kinds].map(
-          ({ value, label }, i) => (
-            <label>
-              <input type="radio" name="kind" value={value} checked={i === 0} />
-              <span>{label}</span>
-            </label>
-          ),
-        )}
+        {[{ value: 'all', label: '全部' }, ...kinds].map(({ value, label }, i) => (
+          <label>
+            <input type="radio" name="kind" value={value} checked={i === 0} />
+            <span>{label}</span>
+          </label>
+        ))}
       </fieldset>
-      <p
-        id="search-status"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      ></p>
+      <p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
       <ul id="search-results" class="result-list" aria-label="匹配内容"></ul>
       <button type="button" class="text-action" id="search-more" hidden>
         显示更多结果 <ArrowRight class="size-4" aria-hidden="true" />
@@ -121,12 +100,7 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
         重新搜索 <ArrowRight class="size-4" aria-hidden="true" />
       </button>
     </section>
-    <section
-      id="recent-searches"
-      hidden
-      class="mt-5"
-      aria-labelledby="recent-searches-title"
-    >
+    <section id="recent-searches" hidden class="mt-5" aria-labelledby="recent-searches-title">
       <div class="flex flex-wrap items-center gap-x-4">
         <h2 id="recent-searches-title" class="text-sm font-medium">
           最近搜索
@@ -146,7 +120,7 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
       <section>
         <div class="browse-heading">
           <h2>最近的笔记</h2>
-          <a class="text-action" href={withBase("/notes/")}>
+          <a class="text-action" href={withBase('/notes/')}>
             全部笔记 <ArrowRight class="size-4" aria-hidden="true" />
           </a>
         </div>
@@ -158,9 +132,7 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
                   <NoteCoverImage cover={getNoteCover(note)} thumbnail />
                 </div>
                 <div>
-                  <time datetime={note.data.date.toISOString()}>
-                    {formatDate(note.data.date)}
-                  </time>
+                  <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
                   <h3>{note.data.title}</h3>
                 </div>
               </a>
@@ -188,7 +160,7 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
             </li>
           ))}
         </ul>
-        <a class="text-action mt-3" href={withBase("/projects/")}>
+        <a class="text-action mt-3" href={withBase('/projects/')}>
           浏览项目 <ArrowRight class="size-4" aria-hidden="true" />
         </a>
       </section>
@@ -198,28 +170,20 @@ const tags = collectTags(notes, projects).sort((a, b) => b.count - a.count);
         <div class="hit-copy">
           <span class="hit-meta"></span>
           <h2>
-            <a class="hit-title" href={withBase("/notes/")}>
+            <a class="hit-title" href={withBase('/notes/')}>
               阅读全文
             </a>
           </h2>
           <p class="hit-excerpt"></p>
-          <a class="hit-section text-action" href={withBase("/notes/")} hidden>
-            <span>阅读章节</span>{" "}
-            <ArrowRight aria-hidden="true" class="size-3.5" />
+          <a class="hit-section text-action" href={withBase('/notes/')} hidden>
+            <span>阅读章节</span> <ArrowRight aria-hidden="true" class="size-3.5" />
           </a>
         </div>
-        <img
-          class="hit-image"
-          alt=""
-          width="120"
-          height="80"
-          loading="lazy"
-          hidden
-        />
+        <img class="hit-image" alt="" width="120" height="80" loading="lazy" hidden />
       </li>
     </template>
   </div>
 </BaseLayout>
 <script>
-  import "@/scripts/search";
+  import '@/scripts/search';
 </script>

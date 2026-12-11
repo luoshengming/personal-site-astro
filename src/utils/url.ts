@@ -1,13 +1,13 @@
-import { site } from "@/data/site";
+import { site } from '@/data/site';
 
 const base = import.meta.env.BASE_URL;
 
 export function withBase(path: string): string {
-  if (/^(?:[a-z]+:)?\/\//.test(path) || path.startsWith("#")) {
+  if (/^(?:[a-z]+:)?\/\//.test(path) || path.startsWith('#')) {
     return path;
   }
 
-  const normalized = path.replace(/^\/+/, "");
+  const normalized = path.replace(/^\/+/, '');
 
   if (!normalized) {
     return base;
@@ -16,14 +16,11 @@ export function withBase(path: string): string {
   return `${base}${normalized}`;
 }
 
-export function absoluteUrl(
-  path: string,
-  origin: URL | string | undefined = site.url,
-): string {
+export function absoluteUrl(path: string, origin: URL | string | undefined = site.url): string {
   return new URL(withBase(path), origin).toString();
 }
 
-export const topicDirectory = "/search/#topics";
+export const topicDirectory = '/search/#topics';
 
 export function topicUrl(tag: string): string {
   return withBase(`/tags/${encodeURIComponent(tag)}/`);

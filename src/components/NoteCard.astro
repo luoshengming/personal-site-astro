@@ -1,17 +1,17 @@
 ---
-import NoteCoverImage from "@/components/NoteCoverImage.astro";
-import type { Note } from "@/utils/content";
-import { formatDate } from "@/utils/date";
-import { getNoteCover } from "@/utils/note-cover";
-import { getReadingTime } from "@/utils/reading-time";
-import { withBase } from "@/utils/url";
+import NoteCoverImage from '@/components/NoteCoverImage.astro';
+import type { Note } from '@/utils/content';
+import { formatDate } from '@/utils/date';
+import { getNoteCover } from '@/utils/note-cover';
+import { getReadingTime } from '@/utils/reading-time';
+import { withBase } from '@/utils/url';
 
 type Props = {
   note: Note;
-  headingLevel?: "h3" | "h4";
+  headingLevel?: 'h3' | 'h4';
 };
 
-const { note, headingLevel: Heading = "h3" } = Astro.props;
+const { note, headingLevel: Heading = 'h3' } = Astro.props;
 const readingTime = getReadingTime(note.body);
 ---
 
@@ -23,19 +23,14 @@ const readingTime = getReadingTime(note.body);
     <NoteCoverImage cover={getNoteCover(note)} thumbnail />
   </div>
   <div>
-    <time
-      datetime={note.data.date.toISOString()}
-      class="font-mono text-xs text-muted-foreground"
-    >
+    <time datetime={note.data.date.toISOString()} class="font-mono text-xs text-muted-foreground">
       {formatDate(note.data.date)}
     </time>
 
     <Heading class="mt-1 font-serif text-xl tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
       {note.data.title}
     </Heading>
-    <p class="mt-2 text-sm leading-6 text-muted-foreground">
-      {note.data.description}
-    </p>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">{note.data.description}</p>
     <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] text-muted-foreground">
       <span>{readingTime} 分钟</span>
       {note.data.tags.map((tag) => (

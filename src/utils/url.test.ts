@@ -1,22 +1,22 @@
-import { describe, expect, it } from "vitest";
-import { absoluteUrl, withBase } from "./url";
+import { describe, expect, it } from 'vitest';
+import { absoluteUrl, withBase } from './url';
 
-describe("withBase", () => {
-  it("keeps absolute and hash URLs", () => {
-    expect(withBase("https://example.com/a")).toBe("https://example.com/a");
-    expect(withBase("#main")).toBe("#main");
+describe('withBase', () => {
+  it('keeps absolute and hash URLs', () => {
+    expect(withBase('https://example.com/a')).toBe('https://example.com/a');
+    expect(withBase('#main')).toBe('#main');
   });
 
-  it("prefixes root-relative paths", () => {
-    expect(withBase("/notes/")).toBe("/notes/");
-    expect(withBase("/")).toBe("/");
+  it('prefixes root-relative paths', () => {
+    expect(withBase('/notes/')).toBe('/notes/');
+    expect(withBase('/')).toBe('/');
   });
 });
 
-describe("absoluteUrl", () => {
-  it("resolves against the site origin", () => {
-    expect(absoluteUrl("/notes/", "https://luoshengming.cn")).toBe(
-      "https://luoshengming.cn/notes/",
+describe('absoluteUrl', () => {
+  it('resolves against the site origin', () => {
+    expect(absoluteUrl('/notes/', 'https://luoshengming.cn')).toBe(
+      'https://luoshengming.cn/notes/',
     );
   });
 });
