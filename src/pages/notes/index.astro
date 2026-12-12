@@ -155,6 +155,15 @@ const byYear = Map.groupBy(notes, (note) => archiveYear(note.data.date));
     font-variant-numeric: tabular-nums;
     font-size: 0.75rem;
   }
+  @media (max-width: 18rem) {
+    .list-switch {
+      display: grid;
+      min-width: 0;
+    }
+    .list-switch button {
+      padding: 0.3rem;
+    }
+  }
   .archive-row:not([hidden]) {
     display: flex;
     align-items: flex-start;

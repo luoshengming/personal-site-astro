@@ -8,7 +8,7 @@ const { project, heading: Heading = 'h3' } = Astro.props;
 ---
 
 <a class="project-entry" href={withBase(`/projects/${project.id}/`)}>
-  <div class="flex items-baseline gap-2">
+  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
     <Heading class="font-serif text-xl font-semibold">{project.data.title}</Heading>
     <span class="project-status">{project.data.status}</span>
   </div>
@@ -18,13 +18,20 @@ const { project, heading: Heading = 'h3' } = Astro.props;
 <style>
   .project-entry {
     position: relative;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     padding: 1.05rem 1.45rem 1.05rem 0;
     border-bottom: 1px solid var(--border);
   }
   .project-status {
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
     font-size: 0.75rem;
-    color: var(--muted-foreground);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--primary);
+    background: var(--selected);
   }
   .project-entry p {
     margin-top: 0.35rem;
@@ -38,7 +45,8 @@ const { project, heading: Heading = 'h3' } = Astro.props;
     top: calc(50% - 0.5rem);
     color: var(--muted-foreground);
   }
-  .project-entry:hover :is(h2, h3) {
+  .project-entry:is(:hover, :focus-visible) :is(h2, h3),
+  .project-entry:is(:hover, :focus-visible) .project-chevron {
     color: var(--primary);
   }
 </style>

@@ -136,7 +136,7 @@ const sizes = [
     z-index: 20;
     inset-block-start: calc(100% + 0.25rem);
     inset-inline-start: 0;
-    inline-size: 10.75rem;
+    inline-size: min(10.75rem, calc(100vw - 2 * var(--site-gutter)));
     padding: 0.3rem;
     border: 1px solid var(--control-border);
     border-radius: var(--radius-xl);

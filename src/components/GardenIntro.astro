@@ -1,0 +1,71 @@
+---
+import { ArrowRight, BookOpen, Rss, Shuffle, X } from '@lucide/astro';
+import { site } from '@/data/site';
+import type { Note } from '@/utils/content';
+import { withBase } from '@/utils/url';
+
+type Props = { notes: Note[] };
+const { notes } = Astro.props;
+const index = notes.map((note) => ({ id: note.id, title: note.data.title }));
+---
+
+<div class="garden-intro">
+  <div>
+    <h1>写代码，也写字。</h1>
+    <p>{site.author.name} 的构建与阅读手记</p>
+  </div>
+  <div class="garden-actions" data-garden-index={JSON.stringify(index)}>
+    {notes.length > 0 && (
+      <button type="button" data-shuffle hidden>
+        <Shuffle aria-hidden="true" class="size-4" /> 随便读一篇
+      </button>
+    )}
+    <a href={withBase('/subscribe/')}>
+      <Rss aria-hidden="true" class="size-4" /> 订阅
+    </a>
+  </div>
+</div>
+<div class="reading-return" data-return hidden>
+  <a href={withBase('/notes/')}>
+    <BookOpen class="size-4" aria-hidden="true" />
+    <strong>继续阅读</strong>
+    <span></span>
+    <ArrowRight class="size-4" aria-hidden="true" />
+  </a>
+  <button type="button" aria-label="清除阅读位置" title="清除阅读位置">
+    <X class="size-4" aria-hidden="true" />
+  </button>
+</div>
+<script>
+  import { element } from '@/utils/dom';
+  import { clearPosition, readingPosition } from '@/utils/reading-list';
+  import { withBase } from '@/utils/url';
+
+  const actions = element(document, '[data-garden-index]');
+  const notes: { id: string; title: string }[] = JSON.parse(actions.dataset.gardenIndex ?? '[]');
+  const shuffle = actions.querySelector<HTMLButtonElement>('[data-shuffle]');
+  if (shuffle && notes.length) {
+    shuffle.hidden = false;
+    shuffle.addEventListener('click', () => {
+      const note = notes[Math.floor(Math.random() * notes.length)];
+      if (note) location.assign(withBase(`/notes/${note.id}/`));
+    });
+  }
+  const bar = element(document, '[data-return]');
+  const link = element<HTMLAnchorElement>(bar, 'a');
+  function refresh() {
+    const position = readingPosition(notes);
+    bar.hidden = !position;
+    if (!position) return;
+    link.href = withBase(`/notes/${position.id}/#${position.slug}`);
+    element(link, 'span').textContent = `${position.title} · ${position.section}`;
+  }
+  element(bar, 'button').addEventListener('click', () => {
+    clearPosition();
+    bar.hidden = true;
+    shuffle?.focus({ preventScroll: true });
+  });
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('storage', refresh);
+</script>

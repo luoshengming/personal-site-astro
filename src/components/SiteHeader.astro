@@ -1,14 +1,31 @@
 ---
-import { Leaf, Menu, Search, X } from '@lucide/astro';
+import {
+  BookOpen,
+  Check,
+  Folder,
+  Leaf,
+  Menu,
+  Search,
+  Telescope,
+  UserRound,
+  X,
+} from '@lucide/astro';
 import ThemeToggle from '@/components/ThemeToggle.astro';
 import { site } from '@/data/site';
 import { withBase } from '@/utils/url';
 
+const icons = {
+  '/notes/': BookOpen,
+  '/projects/': Folder,
+  '/observatory/': Telescope,
+  '/#about': UserRound,
+};
 const links = site.nav.map((item) => {
   const url = withBase(item.href);
   const path = Astro.url.pathname;
   return {
     ...item,
+    icon: icons[item.href],
     url,
     current:
       path === url ? ('page' as const) : path.startsWith(url) ? ('location' as const) : undefined,
@@ -16,7 +33,7 @@ const links = site.nav.map((item) => {
 });
 ---
 
-<header class="masthead sticky top-0 z-50" data-pagefind-ignore>
+<header class="site-bar glass-chrome" data-pagefind-ignore>
   <div class="site-frame site-toolbar">
     <a
       href={withBase('/')}
@@ -38,15 +55,15 @@ const links = site.nav.map((item) => {
     </nav>
     <div class="site-tools">
       <a
-        class="search-link"
+        class="site-search"
         href={withBase('/search/')}
-        aria-label="搜索"
         aria-current={Astro.url.pathname === withBase('/search/') ? 'page' : undefined}
         aria-keyshortcuts="Meta+K Control+K"
         title="搜索（⌘K / Ctrl+K）"
       >
-        <Search class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">搜索</span>
+        <Search class="size-[18px]" aria-hidden="true" />
+        <span class="sr-only min-[58rem]:not-sr-only">搜索</span>
+        <kbd>Ctrl K</kbd>
       </a>
       <ThemeToggle />
       <details class="group relative md:hidden" data-mobile-nav>
@@ -56,17 +73,12 @@ const links = site.nav.map((item) => {
           <Menu aria-hidden="true" class="size-5 group-open:hidden" />
           <X aria-hidden="true" class="hidden size-5 group-open:block" />
         </summary>
-        <nav
-          aria-label="移动端导航"
-          class="absolute right-0 top-full grid w-44 rounded-xl border border-border bg-card p-2 shadow-lg"
-        >
+        <nav aria-label="移动端导航" class="site-popup">
           {links.map((item) => (
-            <a
-              class="min-h-11 rounded-lg px-4 py-3 text-sm hover:bg-muted"
-              href={item.url}
-              aria-current={item.current}
-            >
+            <a href={item.url} aria-current={item.current}>
+              <item.icon class="size-[18px]" aria-hidden="true" />
               {item.label}
+              {item.current && <Check class="ml-auto size-4" aria-hidden="true" />}
             </a>
           ))}
         </nav>
@@ -101,6 +113,14 @@ const links = site.nav.map((item) => {
     } else location.assign(withBase('/search/#garden-query'));
   });
   const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  const shortcut = document.querySelector('.site-search kbd');
+  if (shortcut && /Mac|iPhone|iPad/.test(navigator.userAgent)) shortcut.textContent = '⌘ K';
+  function dismissOutside(event: Event) {
+    if (menu?.open && event.target instanceof Node && !menu.contains(event.target))
+      menu.open = false;
+  }
+  document.addEventListener('pointerdown', dismissOutside);
+  document.addEventListener('focusin', dismissOutside);
   menu?.addEventListener('click', (event) => {
     if (event.target instanceof Element && event.target.closest('a')) menu.open = false;
   });
@@ -113,24 +133,6 @@ const links = site.nav.map((item) => {
 </script>
 
 <style>
-  .masthead {
-    border-bottom: 1px solid var(--border);
-    background: var(--background);
-  }
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .masthead {
-      background: color-mix(in srgb, var(--background) 85%, transparent);
-      backdrop-filter: saturate(150%) blur(18px);
-      -webkit-backdrop-filter: saturate(150%) blur(18px);
-    }
-  }
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-    .masthead {
-      background: var(--background);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-  }
   .mast-brand {
     display: flex;
     align-items: center;
@@ -143,24 +145,22 @@ const links = site.nav.map((item) => {
   .brand-emblem {
     display: grid;
     place-items: center;
-    color: var(--primary);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 32%;
+    color: var(--primary-foreground);
+    background: linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--primary) 76%, var(--accent)),
+      var(--primary) 75%
+    );
   }
-  .search-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    min-width: 44px;
-    min-height: 44px;
-    padding-inline: 0.55rem;
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-  }
-  .search-link[aria-current] {
-    font-weight: 650;
-    color: var(--primary);
-  }
-  .search-link:hover {
-    color: var(--foreground);
+  @media (max-width: 18rem) {
+    .mast-brand {
+      font-size: 1rem;
+    }
+    .brand-emblem {
+      display: none;
+    }
   }
 </style>

@@ -1,0 +1,71 @@
+---
+import { ArrowUpRight, CodeXml, Telescope } from '@lucide/astro';
+import comparisons from '@/data/observatory.generated.json';
+import { site } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const editions = [
+  { key: 'astro', label: 'Astro', domain: 'luoshengming.cn', repo: 'personal-site-astro' },
+  { key: 'next', label: 'Next.js', domain: 'luoshengming.com', repo: 'personal-site' },
+] as const;
+---
+
+<BaseLayout
+  title="双站观测台"
+  description="对照 Astro 与 Next.js 实现同一座数字花园的方式，查看封面、目录和离线阅读的源码。"
+  pagefindIgnore
+>
+  <div class="site-frame observatory">
+    <header class="observatory-banner">
+      <div>
+        <p class="observatory-label">
+          <Telescope size={18} aria-hidden="true" />
+          双站观测台
+        </p>
+        <h1>
+          同一座花园，
+          <br />
+          两种写法。
+        </h1>
+        <p>一个域名用 Astro，另一个用 Next.js。选一处细节，看看同一种阅读体验是怎么做出来的。</p>
+      </div>
+      <div class="observatory-art" aria-hidden="true"></div>
+    </header>
+    <fieldset class="experiments">
+      <legend class="sr-only">选择实现对照</legend>
+      {comparisons.map((topic, i) => (
+        <Fragment>
+          <label>
+            <input type="radio" name="comparison" checked={i === 0} />
+            <span>{topic.label}</span>
+          </label>
+          <section class="comparison">
+            <h2>{topic.question}</h2>
+            <p>{topic.intro}</p>
+            <div class="editions">
+              {editions.map(({ key, label, domain, repo }) => (
+                <article>
+                  <a href={`https://${domain}/`} class="edition" rel="external">
+                    {label}
+                    <span>{domain}</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                  <h3>{topic[key].title}</h3>
+                  <p>{topic[key].text}</p>
+                  <a
+                    class="source-link"
+                    href={`${site.author.github}/${repo}/blob/main/${topic[key].path}`}
+                  >
+                    <CodeXml size={18} aria-hidden="true" />
+                    <span>{topic[key].name}</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                </article>
+              ))}
+            </div>
+          </section>
+        </Fragment>
+      ))}
+    </fieldset>
+  </div>
+</BaseLayout>

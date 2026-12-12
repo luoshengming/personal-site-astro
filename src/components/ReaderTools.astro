@@ -8,7 +8,7 @@ type Props = { id: string; title: string };
 const { id, title } = Astro.props;
 ---
 
-<div data-reader-tools data-pagefind-ignore hidden>
+<div data-reader-tools data-reading-id={id} data-pagefind-ignore hidden>
   <fieldset class="tools" aria-label="阅读工具">
     <SaveNote {id} {title} />
     <ReaderFontSize />

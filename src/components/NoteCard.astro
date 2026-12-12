@@ -17,9 +17,9 @@ const readingTime = getReadingTime(note.body);
 
 <a
   href={withBase(`/notes/${note.id}/`)}
-  class="group grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 border-b border-border/70 py-5 transition-colors hover:border-primary/40 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
+  class="group grid max-[18rem]:grid-cols-1 grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 border-b border-border/70 py-5 transition-colors hover:border-primary/40 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
 >
-  <div class="aspect-[1.5] overflow-hidden rounded-lg">
+  <div class="max-[18rem]:hidden aspect-[1.5] overflow-hidden rounded-lg">
     <NoteCoverImage cover={getNoteCover(note)} thumbnail />
   </div>
   <div>
@@ -27,11 +27,11 @@ const readingTime = getReadingTime(note.body);
       {formatDate(note.data.date)}
     </time>
 
-    <Heading class="mt-1 font-serif text-xl tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
+    <Heading class="mt-1 font-serif text-xl text-balance wrap-anywhere tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
       {note.data.title}
     </Heading>
     <p class="mt-2 text-sm leading-6 text-muted-foreground">{note.data.description}</p>
-    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] text-muted-foreground">
+    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
       <span>{readingTime} 分钟</span>
       {note.data.tags.map((tag) => (
         <span>#{tag}</span>

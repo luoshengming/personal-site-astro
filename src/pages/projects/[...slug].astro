@@ -1,21 +1,25 @@
 ---
 import { render } from 'astro:content';
 import { ArrowUpRight, GitBranch } from '@lucide/astro';
+import NoteCard from '@/components/NoteCard.astro';
 import Badge from '@/components/ui/Badge.astro';
 import Button from '@/components/ui/Button.astro';
 import ReadingLayout from '@/layouts/ReadingLayout.astro';
-import { getPublishedProjects, type Project } from '@/utils/content';
+import { getPublishedNotes, getPublishedProjects } from '@/utils/content';
 import { formatDate } from '@/utils/date';
 import { withBase } from '@/utils/url';
 
 export async function getStaticPaths() {
-  const projects = await getPublishedProjects();
+  const [projects, notes] = await Promise.all([getPublishedProjects(), getPublishedNotes()]);
   return projects.map((project) => ({
     params: { slug: project.id },
-    props: { project },
+    props: {
+      project,
+      journal: notes.filter((note) => note.data.project?.id === project.id).toReversed(),
+    },
   }));
 }
-const { project } = Astro.props as { project: Project };
+const { project, journal } = Astro.props;
 const { Content, headings } = await render(project);
 const { title, description, date, tags, status, href, repo } = project.data;
 ---
@@ -40,4 +44,17 @@ const { title, description, date, tags, status, href, repo } = project.data;
     </div>
   )}
   <Content />
+  {journal.length > 0 && (
+    <section
+      slot="navigation"
+      class="project-journal"
+      aria-labelledby="journal-title"
+      data-pagefind-ignore
+    >
+      <h2 id="journal-title">项目手记</h2>
+      {journal.map((note) => (
+        <NoteCard {note} />
+      ))}
+    </section>
+  )}
 </ReadingLayout>

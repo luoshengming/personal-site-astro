@@ -14,13 +14,13 @@ const { headings, showTitle = false } = Astro.props;
     showTitle && 'lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)]',
   ]}
 >
-  {showTitle && <p class="border-b border-foreground/50 pb-3 font-serif text-lg">本文目录</p>}
-  <ol class="mt-3 space-y-2.5 pointer-coarse:space-y-0">
+  {showTitle && <p class="font-serif text-lg font-semibold">本文目录</p>}
+  <ol class="mt-2">
     {headings.map((heading) => (
-      <li class={heading.depth === 3 ? 'pl-4' : undefined}>
+      <li data-depth={heading.depth}>
         <a
           href={`#${heading.slug}`}
-          class="toc-link flex items-center pointer-coarse:min-h-11 text-sm leading-6 text-muted-foreground hover:text-primary"
+          class="toc-link flex min-h-9 items-center text-sm leading-6 text-muted-foreground hover:text-primary pointer-coarse:min-h-11"
         >
           {heading.text}
         </a>
@@ -29,6 +29,8 @@ const { headings, showTitle = false } = Astro.props;
   </ol>
 </nav>
 <script>
+  import { rememberPosition } from '@/utils/reading-list';
+
   const links = new Map<string, HTMLAnchorElement[]>();
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-reading-toc] a[href]')) {
     const slug = link.getAttribute('href')?.slice(1);
@@ -65,6 +67,7 @@ const { headings, showTitle = false } = Astro.props;
     }
     // Native fragment navigation can focus the heading without adding tab stops.
     for (const heading of headings) heading.tabIndex = -1;
+    const noteId = document.querySelector<HTMLElement>('[data-reading-id]')?.dataset.readingId;
     let current = '';
     let frame = 0;
     function update() {
@@ -89,7 +92,10 @@ const { headings, showTitle = false } = Astro.props;
       for (const link of links.get(current) ?? []) link.removeAttribute('aria-current');
       const activeLinks = links.get(active.id) ?? [];
       for (const link of activeLinks) link.setAttribute('aria-current', 'location');
-      if (label) label.textContent = activeLinks[0]?.textContent.trim() ?? '';
+      const section = activeLinks[0]?.textContent?.trim() ?? '';
+      if (label) label.textContent = section;
+      // An article opened at its title must not displace an unfinished read.
+      if (noteId && active !== first && section) rememberPosition(noteId, active.id, section);
       current = active.id;
     }
     function schedule() {
@@ -105,10 +111,24 @@ const { headings, showTitle = false } = Astro.props;
   }
 </script>
 <style>
+  .toc-link {
+    border-inline-start: 2px solid var(--border);
+    padding: 0.35rem 0.75rem;
+    overflow-wrap: anywhere;
+    outline-offset: -2px;
+  }
+  [data-depth='3'] .toc-link {
+    padding-inline-start: 1.75rem;
+  }
   .toc-link[aria-current='location'] {
+    border-color: var(--primary);
     color: var(--primary);
     font-weight: 650;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    background: linear-gradient(90deg, var(--selected), transparent);
+  }
+  @media (forced-colors: active) {
+    .toc-link[aria-current] {
+      text-decoration: underline;
+    }
   }
 </style>

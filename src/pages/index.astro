@@ -1,12 +1,21 @@
 ---
-import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Clock3,
+  Layers,
+  Sprout,
+  Telescope,
+} from '@lucide/astro';
+import GardenIntro from '@/components/GardenIntro.astro';
 import NoteCoverImage from '@/components/NoteCoverImage.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import SpecimenPlate from '@/components/SpecimenPlate.astro';
 import { site } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPublishedNotes, getPublishedProjects } from '@/utils/content';
+import { getNoteSeries, getPublishedNotes, getPublishedProjects } from '@/utils/content';
 import { formatDate } from '@/utils/date';
 import { getNoteCover } from '@/utils/note-cover';
 import { getReadingTime } from '@/utils/reading-time';
@@ -14,42 +23,72 @@ import { withBase } from '@/utils/url';
 
 const [notes, projects] = await Promise.all([getPublishedNotes(), getPublishedProjects()]);
 const cover = notes.find((note) => note.data.featured) ?? notes[0];
-const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
+const series = (await getNoteSeries(notes))[0];
+const recent = notes
+  .filter((note) => note.id !== cover?.id)
+  .sort(
+    (a, b) => (b.data.updated ?? b.data.date).getTime() - (a.data.updated ?? a.data.date).getTime(),
+  )
+  .slice(0, 4);
 ---
 
 <BaseLayout pagefindIgnore>
-  <div class="journal mx-auto w-full max-w-6xl px-5 sm:px-8">
-    <section class="cover" aria-labelledby="cover-title">
-      <div class="cover-copy">
-        {cover && (
-          <p class="cover-byline">
-            <span>{site.author.name}</span>
-            <span aria-hidden="true">·</span>
-            <time datetime={cover.data.date.toISOString()}>{formatDate(cover.data.date)}</time>
-          </p>
-        )}
-        <h1 id="cover-title">{cover?.data.title ?? '数字花园'}</h1>
-        <p class="cover-deck">{cover?.data.description ?? site.description}</p>
-        {cover && (
-          <a
-            class="cover-link"
-            href={withBase(`/notes/${cover.id}/`)}
-            aria-label={`阅读全文：${cover.data.title}`}
-          >
-            阅读全文 <ArrowRight class="size-4" aria-hidden="true" />
-          </a>
-        )}
-      </div>
-      <div class="feature-art">
-        <NoteCoverImage cover={getNoteCover(cover)} />
-      </div>
-    </section>
-
+  <div class="journal site-frame">
+    <GardenIntro {notes} />
+    <nav class="garden-map" aria-label="花园地图">
+      <a href={withBase('/notes/')}>
+        <BookOpen aria-hidden="true" />
+        笔记
+      </a>
+      <a href={series ? withBase(`/notes/series/${series.id}/`) : withBase('/search/#topics')}>
+        <Layers aria-hidden="true" />
+        {series ? series.data.title : '主题'}
+      </a>
+      <a href={withBase('/projects/')}>
+        <Sprout aria-hidden="true" />
+        项目
+      </a>
+      <a href={withBase('/observatory/')}>
+        <Telescope aria-hidden="true" />
+        观测台
+      </a>
+    </nav>
     <div class="index-columns">
+      <section class="cover" aria-labelledby="cover-title">
+        <div class="cover-copy">
+          {cover && (
+            <p class="cover-byline">
+              <span>精选笔记</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={cover.data.date.toISOString()}>{formatDate(cover.data.date)}</time>
+            </p>
+          )}
+          <h2 id="cover-title">{cover?.data.title ?? '数字花园'}</h2>
+          <p class="cover-deck">{cover?.data.description ?? site.description}</p>
+          {cover && (
+            <div class="cover-actions">
+              <a
+                class="cover-link"
+                href={withBase(`/notes/${cover.id}/`)}
+                aria-label={`阅读全文：${cover.data.title}`}
+              >
+                阅读全文 <ArrowRight class="size-4" aria-hidden="true" />
+              </a>
+              <span class="cover-time">
+                <Clock3 class="size-4" aria-hidden="true" />
+                {getReadingTime(cover.body)} 分钟阅读
+              </span>
+            </div>
+          )}
+        </div>
+        <div class="feature-art">
+          <NoteCoverImage cover={getNoteCover(cover)} />
+        </div>
+      </section>
       {recent.length > 0 && (
         <section aria-labelledby="latest-heading">
           <div class="section-line">
-            <h2 id="latest-heading">最近的笔记</h2>
+            <h2 id="latest-heading">最近更新</h2>
             <a class="text-action" href={withBase('/notes/')}>
               全部笔记 <ArrowRight class="size-4" aria-hidden="true" />
             </a>
@@ -63,8 +102,9 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
                   </div>
                   <div>
                     <p class="note-meta">
-                      <time datetime={note.data.date.toISOString()}>
-                        {formatDate(note.data.date)}
+                      <time datetime={(note.data.updated ?? note.data.date).toISOString()}>
+                        {formatDate(note.data.updated ?? note.data.date)}
+                        {note.data.updated && ' 修订'}
                       </time>
                       <span aria-hidden="true">·</span>
                       {getReadingTime(note.body)} 分钟
@@ -77,22 +117,22 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
           </ul>
         </section>
       )}
-      {projects.length > 0 && (
-        <section aria-labelledby="projects-heading">
-          <div class="section-line">
-            <h2 id="projects-heading">项目</h2>
-            <a class="text-action" href={withBase('/projects/')}>
-              全部项目 <ArrowRight class="size-4" aria-hidden="true" />
-            </a>
-          </div>
-          <div>
-            {projects.slice(0, 3).map((project) => (
-              <ProjectCard {project} />
-            ))}
-          </div>
-        </section>
-      )}
     </div>
+    {projects.length > 0 && (
+      <section aria-labelledby="projects-heading">
+        <div class="section-line">
+          <h2 id="projects-heading">在做的项目</h2>
+          <a class="text-action" href={withBase('/projects/')}>
+            全部项目 <ArrowRight class="size-4" aria-hidden="true" />
+          </a>
+        </div>
+        <div class="project-list">
+          {projects.slice(0, 3).map((project) => (
+            <ProjectCard {project} />
+          ))}
+        </div>
+      </section>
+    )}
     <section id="about" class="about">
       <div class="about-copy">
         <SectionHeading title={site.about.title} />
@@ -118,199 +158,3 @@ const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
     </section>
   </div>
 </BaseLayout>
-<style>
-  .journal {
-    padding-top: clamp(1.15rem, 3vw, 2.3rem);
-  }
-  .cover {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
-    overflow: hidden;
-    color: var(--cover-ink);
-    background: var(--cover-paper);
-    border-radius: calc(var(--radius) * 2.3);
-  }
-  .cover-copy {
-    align-self: center;
-    container-type: inline-size;
-    padding: clamp(2rem, 3.8vw, 3.5rem);
-  }
-  .feature-art {
-    position: relative;
-    min-height: clamp(20rem, 31vw, 26rem);
-  }
-  .feature-art :global(img) {
-    position: absolute;
-    inset: 0;
-    object-position: center 34%;
-  }
-  .cover-byline,
-  .note-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.6rem;
-    font-size: 0.82rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .cover-byline,
-  .cover-deck {
-    color: var(--cover-secondary);
-  }
-  .cover-byline span:first-child {
-    color: var(--cover-ink);
-    font-weight: 600;
-  }
-  .cover-copy h1 {
-    font: 550 clamp(2rem, 13cqi, 3.6rem)/1.08 var(--font-serif);
-    letter-spacing: -0.052em;
-    text-wrap: pretty;
-    overflow-wrap: anywhere;
-    margin: 1.2rem 0;
-  }
-  .cover-deck {
-    max-width: 28em;
-    font-size: 1rem;
-    line-height: 1.8;
-  }
-  .cover-link {
-    display: inline-flex;
-    gap: 0.7rem;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 1.7rem;
-    padding: 0 1.25rem;
-    border-radius: 2rem;
-    background: var(--cover-ink);
-    color: var(--cover-paper);
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-  .cover-link:hover {
-    background: var(--cover-secondary);
-  }
-  .cover-link:focus-visible {
-    outline-color: var(--cover-ink);
-  }
-  .index-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: clamp(3rem, 7vw, 6rem);
-    margin: clamp(2.2rem, 5vw, 4rem) 0;
-  }
-  .section-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .section-line h2 {
-    font: 650 clamp(1.5rem, 2.4vw, 2.15rem)/1.25 var(--font-serif);
-    letter-spacing: -0.035em;
-  }
-  .note-row {
-    display: grid;
-    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1.15rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .row-art {
-    aspect-ratio: 1.5;
-    overflow: hidden;
-    border-radius: var(--radius);
-  }
-  .note-meta {
-    color: var(--muted-foreground);
-  }
-  .note-row h3 {
-    font: 550 clamp(1.18rem, 1.8vw, 1.52rem)/1.45 var(--font-serif);
-    margin-top: 0.34rem;
-  }
-  .note-row:hover h3 {
-    color: var(--primary);
-  }
-  .about {
-    border-top: 1px solid var(--border);
-    padding: 2rem 0 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 7vw, 6rem);
-  }
-  .about-plate {
-    padding: 1rem;
-    background: var(--cover-paper);
-    border-radius: var(--radius-xl);
-  }
-  .about-lead {
-    margin-top: 1.1rem;
-    max-width: 30em;
-    font: 500 clamp(1.15rem, 1.6vw, 1.35rem)/1.75 var(--font-serif);
-    letter-spacing: -0.01em;
-  }
-  .about-copy > p:not(.about-lead) {
-    margin-top: 1rem;
-    max-width: 36em;
-    color: var(--muted-foreground);
-    line-height: 1.85;
-  }
-  .about-principles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 1.25rem 1.5rem;
-    margin-top: 1.75rem;
-    border-top: 1px solid var(--border);
-    padding-top: 1.25rem;
-  }
-  .about .about-principles h3 {
-    font: 600 0.95rem/1.4 var(--font-sans);
-  }
-  .about .about-principles p {
-    margin-top: 0.4rem;
-    color: var(--muted-foreground);
-    font-size: 0.85rem;
-    line-height: 1.75;
-  }
-  .about .text-action {
-    margin-top: 1.1rem;
-  }
-  @media (max-width: 47.99rem) {
-    .cover,
-    .index-columns,
-    .about {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .cover {
-      border-radius: calc(var(--radius) * 1.7);
-    }
-    .cover-copy {
-      padding: clamp(1.35rem, 5vw, 2.1rem);
-    }
-    .feature-art {
-      min-height: 0;
-      aspect-ratio: 1.95;
-    }
-    .cover-copy h1 {
-      font-size: clamp(1.9rem, 8.7vw, 3.4rem);
-    }
-    .cover-link {
-      margin-top: 1rem;
-    }
-    .index-columns {
-      gap: 2.5rem;
-    }
-    .about {
-      gap: 1.25rem;
-    }
-  }
-  @media (max-width: 39.99rem) {
-    .note-row {
-      grid-template-columns: 5.5rem minmax(0, 1fr);
-      gap: 0.85rem;
-    }
-  }
-</style>

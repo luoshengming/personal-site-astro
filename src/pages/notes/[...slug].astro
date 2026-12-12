@@ -43,6 +43,7 @@ const minutes = getReadingTime(note.body);
 
 <ReadingLayout
   section="notes"
+  noteId={note.id}
   {title}
   {description}
   {date}
@@ -72,7 +73,7 @@ const minutes = getReadingTime(note.body);
         class="mt-8 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
       >
         相关项目{' '}
-        <a class="text-action" href={withBase(`/projects/${project.id}/`)}>
+        <a class="text-action" data-related-project href={withBase(`/projects/${project.id}/`)}>
           {project.data.title} <ArrowRight class="size-4" aria-hidden="true" />
         </a>
       </p>
