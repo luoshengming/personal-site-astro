@@ -79,7 +79,7 @@ src/
   styles/global.css    # 设计 token、prose、动画
   utils/               # 内容查询、日期、阅读时长、URL
 public/                # favicon、og.png、CNAME、.nojekyll
-scripts/og.html        # 社交分享图的源文件
+toolkit/og.html        # 社交分享图的源文件
 ```
 
 ## 写作
@@ -193,7 +193,7 @@ draft: false
 
 ## 社交分享图
 
-笔记的分享卡使用该篇封面，有笔记的主题合集使用首篇封面。Astro 在构建时按原图尺寸生成接近 40∶21 的 JPEG，并将实际宽高写入 Open Graph。其余页面使用 `public/og.png`。这张站点分享图的源文件在 `scripts/og.html`，可用 Chrome 以 1200×630 视口重新截图。
+笔记的分享卡使用该篇封面，有笔记的主题合集使用首篇封面。Astro 在构建时按原图尺寸生成接近 40∶21 的 JPEG，并将实际宽高写入 Open Graph。其余页面使用 `public/og.png`。这张站点分享图的源文件在 `toolkit/og.html`，可用 Chrome 以 1200×630 视口重新截图。
 
 ## 与 `.com` 站点的关系
 
